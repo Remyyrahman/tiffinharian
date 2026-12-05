@@ -12,9 +12,8 @@
 <body>
     <header class="site-header">
         <div class="container nav">
-            <a class="brand" href="#top" aria-label="Tiffin Harian">
-                <img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Logo Tiffin Harian">
-                <span>Tiffin Harian<small>Melaka</small></span>
+            <a class="brand" href="#top" aria-label="Tiffin Harian Melaka">
+                <img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Tiffin Harian">
             </a>
             <nav class="nav-links" aria-label="Navigasi utama">
                 <a href="#pakej">Pakej</a>
@@ -298,7 +297,7 @@
     <footer class="footer">
         <div class="container footer-grid">
             <div>
-                <a class="brand" href="#top"><img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Logo Tiffin Harian"><span>Tiffin Harian<small>Selamat menjamu selera</small></span></a>
+                <a class="brand" href="#top" aria-label="Tiffin Harian"><img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Tiffin Harian"></a>
                 <p>WhatsApp <a href="https://wa.me/60107126726">010-7126726</a> — Jaja</p>
             </div>
             <div>
