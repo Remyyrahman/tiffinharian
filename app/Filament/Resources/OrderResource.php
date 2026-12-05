@@ -39,8 +39,8 @@ class OrderResource extends Resource
                     Forms\Components\TextInput::make('customer_name')->required()->maxLength(255),
                     Forms\Components\TextInput::make('phone')->tel()->required()->maxLength(255),
                     Forms\Components\TextInput::make('google_maps_url')->url()->maxLength(255),
-                    Forms\Components\TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90),
-                    Forms\Components\TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180),
+                    Forms\Components\TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90)->requiredWith('longitude'),
+                    Forms\Components\TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180)->requiredWith('latitude'),
                     Forms\Components\Textarea::make('address')->required()->columnSpanFull(),
                 ]),
             Forms\Components\Section::make('Subscription')
