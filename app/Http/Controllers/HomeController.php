@@ -45,6 +45,8 @@ class HomeController extends Controller
             ],
             'address' => ['required', 'string', 'max:1000'],
             'google_maps_url' => ['nullable', 'url', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -76,6 +78,8 @@ class HomeController extends Controller
             'phone' => $data['phone'],
             'address' => $data['address'],
             'google_maps_url' => $data['google_maps_url'] ?? null,
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
             'meal_shift' => $data['meal_shift'],
             'start_date' => $startDate->toDateString(),
             'end_date' => $endDate->toDateString(),
@@ -87,6 +91,11 @@ class HomeController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
+        $locationLine = 'Lokasi: '.$order->address;
+        if ($order->latitude && $order->longitude) {
+            $locationLine .= ' (https://www.google.com/maps?q='.$order->latitude.','.$order->longitude.')';
+        }
+
         $message = implode("\n", [
             'Hai Jaja, saya nak confirm order Tiffin Harian.',
             'No order: '.$order->order_number,
@@ -94,7 +103,7 @@ class HomeController extends Controller
             'Pakej: '.$package->name,
             'Masa: '.ucfirst($order->meal_shift),
             'Mula: '.$order->start_date->format('d M Y'),
-            'Lokasi: '.$order->address,
+            $locationLine,
             'Jumlah anggaran: RM'.number_format($order->total_cents / 100, 2),
         ]);
 

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tiffin Harian — Makanan rumah dihantar di Melaka</title>
     <meta name="description" content="Pakej makan tengah hari dan malam Isnin hingga Jumaat, dihantar terus ke lokasi anda di Melaka.">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/css/tiffin.css">
 </head>
 <body>
@@ -116,7 +117,7 @@
                 </div>
                 <div class="process-grid">
                     <article class="process-card"><h3>Pilih pakej</h3><p>Pilih pakej dan slot masa lunch atau dinner yang sesuai dengan rutin anda.</p></article>
-                    <article class="process-card"><h3>Kongsi lokasi</h3><p>Berikan alamat atau link Google Maps supaya admin boleh tentukan zon delivery.</p></article>
+                    <article class="process-card"><h3>Pin lokasi</h3><p>Guna GPS atau drag pin pada peta supaya admin boleh susun laluan delivery dengan lebih tepat.</p></article>
                     <article class="process-card"><h3>Order direkod</h3><p>Sistem cipta nombor order dan anggaran jumlah sebelum anda confirm melalui WhatsApp.</p></article>
                     <article class="process-card"><h3>Tiffin dihantar</h3><p>Runner menghantar tiffin dan mengambil bekas kosong pada penghantaran seterusnya.</p></article>
                 </div>
@@ -257,6 +258,18 @@
                             @error('address')<span class="error-text">{{ $message }}</span>@enderror
                         </div>
                         <div class="field full">
+                            <label>Lokasi GPS untuk delivery</label>
+                            <div class="location-toolbar">
+                                <button class="btn btn-secondary btn-small" type="button" id="useLocation">Guna lokasi saya</button>
+                                <span class="form-help" id="locationStatus">Tekan butang GPS atau drag pin pada peta.</span>
+                            </div>
+                            <div class="location-map" id="locationMap" aria-label="Peta lokasi penghantaran"></div>
+                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
+                            @error('latitude')<span class="error-text">{{ $message }}</span>@enderror
+                            @error('longitude')<span class="error-text">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field full">
                             <label for="google_maps_url">Link Google Maps (optional)</label>
                             <input id="google_maps_url" name="google_maps_url" value="{{ old('google_maps_url') }}" placeholder="https://maps.google.com/...">
                             @error('google_maps_url')<span class="error-text">{{ $message }}</span>@enderror
@@ -293,6 +306,7 @@
             </div>
         </div>
     </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <script src="/js/tiffin.js" defer></script>
 </body>
 </html>

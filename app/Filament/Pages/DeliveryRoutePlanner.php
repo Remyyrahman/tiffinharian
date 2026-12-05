@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Order;
+use Carbon\Carbon;
+use Filament\Pages\Page;
+
+class DeliveryRoutePlanner extends Page
+{
+    protected static ?string $navigationIcon = 'heroicon-o-map';
+
+    protected static ?string $navigationGroup = 'Operations';
+
+    protected static ?string $navigationLabel = 'Route planner';
+
+    protected static ?string $title = 'Delivery route planner';
+
+    protected static string $view = 'filament.pages.delivery-route-planner';
+
+    public ?string $date = null;
+
+    public string $mealShift = 'lunch';
+
+    public string $originLatitude = '2.1896000';
+
+    public string $originLongitude = '102.2501000';
+
+    public function mount(): void
+    {
+        $this->date = request()->query('date', now()->toDateString());
+        $this->mealShift = request()->query('meal_shift', 'lunch');
+        $this->originLatitude = request()->query('origin_latitude', '2.1896000');
+        $this->originLongitude = request()->query('origin_longitude', '102.2501000');
+    }
+
+    public function routeStops(): array
+    {
+        $serviceDate = Carbon::parse($this->date ?: now()->toDateString());
+
+        $orders = Order::with(['deliveryZone', 'package'])
+            ->where('meal_shift', $this->mealShift)
+            ->whereIn('status', ['confirmed', 'active'])
+            ->whereDate('start_date', '<=', $serviceDate)
+            ->where(function ($query) use ($serviceDate) {
+                $query->whereNull('end_date')->orWhereDate('end_date', '>=', $serviceDate);
+            })
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->get()
+            ->values();
+
+        $currentLatitude = (float) $this->originLatitude;
+        $currentLongitude = (float) $this->originLongitude;
+        $stops = [];
+
+        while ($orders->isNotEmpty()) {
+            $next = $orders->sortBy(
+                fn (Order $order) => $this->distanceKilometers($currentLatitude, $currentLongitude, $order->latitude, $order->longitude)
+            )->first();
+
+            $distance = $this->distanceKilometers($currentLatitude, $currentLongitude, $next->latitude, $next->longitude);
+
+            $stops[] = [
+                'order' => $next,
+                'distance_from_previous' => $distance,
+            ];
+
+            $currentLatitude = $next->latitude;
+            $currentLongitude = $next->longitude;
+            $orders = $orders->reject(fn (Order $order) => $order->id === $next->id)->values();
+        }
+
+        return $stops;
+    }
+
+    public function totalDistanceKilometers(): float
+    {
+        return round(array_sum(array_column($this->routeStops(), 'distance_from_previous')), 1);
+    }
+
+    public function mapPoints(): array
+    {
+        return collect($this->routeStops())
+            ->map(fn (array $stop, int $index) => [
+                'sequence' => $index + 1,
+                'latitude' => $stop['order']->latitude,
+                'longitude' => $stop['order']->longitude,
+                'label' => $stop['order']->customer_name,
+                'address' => $stop['order']->address,
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function googleMapsRouteUrl(): ?string
+    {
+        $stops = $this->routeStops();
+
+        if ($stops === []) {
+            return null;
+        }
+
+        $coordinates = collect($stops)
+            ->map(fn (array $stop) => $stop['order']->latitude.','.$stop['order']->longitude)
+            ->values();
+
+        $query = [
+            'api' => 1,
+            'travelmode' => 'driving',
+            'origin' => $this->originLatitude.','.$this->originLongitude,
+            'destination' => $coordinates->last(),
+        ];
+
+        if ($coordinates->count() > 1) {
+            $query['waypoints'] = $coordinates->slice(0, -1)->implode('|');
+        }
+
+        return 'https://www.google.com/maps/dir/?'.http_build_query($query);
+    }
+
+    private function distanceKilometers(float $fromLatitude, float $fromLongitude, float $toLatitude, float $toLongitude): float
+    {
+        $earthRadius = 6371;
+        $latitudeDelta = deg2rad($toLatitude - $fromLatitude);
+        $longitudeDelta = deg2rad($toLongitude - $fromLongitude);
+
+        $a = sin($latitudeDelta / 2) ** 2
+            + cos(deg2rad($fromLatitude)) * cos(deg2rad($toLatitude)) * sin($longitudeDelta / 2) ** 2;
+
+        return round($earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a)), 2);
+    }
+}

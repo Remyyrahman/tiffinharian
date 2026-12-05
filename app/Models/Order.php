@@ -10,13 +10,15 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number', 'package_id', 'delivery_zone_id', 'customer_name', 'phone', 'address',
-        'google_maps_url', 'meal_shift', 'start_date', 'end_date', 'subtotal_cents',
+        'google_maps_url', 'latitude', 'longitude', 'meal_shift', 'start_date', 'end_date', 'subtotal_cents',
         'delivery_fee_cents', 'total_cents', 'status', 'payment_status', 'notes',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     public function package(): BelongsTo
