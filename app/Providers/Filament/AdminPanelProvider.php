@@ -28,6 +28,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Tiffin Harian')
+            ->brandLogo('/images/tiffin-harian-logo.png')
+            ->brandLogoHeight('3rem')
             ->colors([
                 'primary' => Color::hex('#173f32'),
             ])

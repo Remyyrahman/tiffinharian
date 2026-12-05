@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tiffin Harian — Makanan rumah dihantar di Melaka</title>
     <meta name="description" content="Pakej makan tengah hari dan malam Isnin hingga Jumaat, dihantar terus ke lokasi anda di Melaka.">
+    <link rel="icon" type="image/png" href="/images/tiffin-harian-logo.png">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/css/tiffin.css">
 </head>
@@ -12,7 +13,7 @@
     <header class="site-header">
         <div class="container nav">
             <a class="brand" href="#top" aria-label="Tiffin Harian">
-                <span class="brand-mark">TH</span>
+                <img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Logo Tiffin Harian">
                 <span>Tiffin Harian<small>Melaka</small></span>
             </a>
             <nav class="nav-links" aria-label="Navigasi utama">
@@ -297,7 +298,7 @@
     <footer class="footer">
         <div class="container footer-grid">
             <div>
-                <a class="brand" href="#top"><span class="brand-mark">TH</span><span>Tiffin Harian<small>Selamat menjamu selera</small></span></a>
+                <a class="brand" href="#top"><img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Logo Tiffin Harian"><span>Tiffin Harian<small>Selamat menjamu selera</small></span></a>
                 <p>WhatsApp <a href="https://wa.me/60107126726">010-7126726</a> — Jaja</p>
             </div>
             <div>
