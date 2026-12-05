@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DeliveryZone;
+use App\Models\MenuDay;
+use App\Models\Order;
+use App\Models\Package;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class HomeController extends Controller
+{
+    public function index(): View
+    {
+        return view('home', [
+            'packages' => Package::where('is_active', true)->orderBy('sort_order')->get(),
+            'zones' => DeliveryZone::where('is_active', true)->orderBy('fee_cents')->get(),
+            'menuDays' => MenuDay::whereDate('service_date', '>=', now()->toDateString())->orderBy('service_date')->limit(10)->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:30'],
+            'package_id' => ['required', 'exists:packages,id'],
+            'delivery_zone_id' => ['required', 'exists:delivery_zones,id'],
+            'meal_shift' => ['required', 'in:lunch,dinner'],
+            'start_date' => ['required', 'date', 'after_or_equal:today'],
+            'address' => ['required', 'string', 'max:1000'],
+            'google_maps_url' => ['nullable', 'url', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $package = Package::findOrFail($data['package_id']);
+        $zone = DeliveryZone::findOrFail($data['delivery_zone_id']);
+        $startDate = Carbon::parse($data['start_date']);
+        $endDate = $startDate->copy();
+        $serviceDays = 1;
+
+        while ($serviceDays < 5) {
+            $endDate->addDay();
+            if (! $endDate->isWeekend()) {
+                $serviceDays++;
+            }
+        }
+
+        $subtotal = $package->price_cents;
+        $deliveryFee = $zone->fee_cents * 5;
+        $order = Order::create([
+            'order_number' => 'TH-'.$startDate->format('ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 6)),
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'customer_name' => $data['customer_name'],
+            'phone' => $data['phone'],
+            'address' => $data['address'],
+            'google_maps_url' => $data['google_maps_url'] ?? null,
+            'meal_shift' => $data['meal_shift'],
+            'start_date' => $startDate->toDateString(),
+            'end_date' => $endDate->toDateString(),
+            'subtotal_cents' => $subtotal,
+            'delivery_fee_cents' => $deliveryFee,
+            'total_cents' => $subtotal + $deliveryFee,
+            'status' => 'pending',
+            'payment_status' => 'unpaid',
+            'notes' => $data['notes'] ?? null,
+        ]);
+
+        $message = implode("\n", [
+            'Hai Jaja, saya nak confirm order Tiffin Harian.',
+            'No order: '.$order->order_number,
+            'Nama: '.$order->customer_name,
+            'Pakej: '.$package->name,
+            'Masa: '.ucfirst($order->meal_shift),
+            'Mula: '.$order->start_date->format('d M Y'),
+            'Lokasi: '.$order->address,
+            'Jumlah anggaran: RM'.number_format($order->total_cents / 100, 2),
+        ]);
+
+        return redirect()->away('https://wa.me/60107126726?text='.rawurlencode($message));
+    }
+}
