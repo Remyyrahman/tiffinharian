@@ -15,6 +15,13 @@ class TiffinOrderTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_logout_response_targets_customer_landing_page(): void
+    {
+        $response = app(\Filament\Http\Responses\Auth\Contracts\LogoutResponse::class)->toResponse(request());
+
+        $this->assertSame(url('/'), $response->getTargetUrl());
+    }
+
     public function test_customer_order_is_recorded_before_whatsapp_redirect(): void
     {
         [$package, $zone] = $this->createPackageAndZone();
