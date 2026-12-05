@@ -148,8 +148,8 @@ function initTiffin3D() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 2.05, 7.15);
-    camera.lookAt(0, 1.05, 0);
+    camera.position.set(0, 2.05, 8.2);
+    camera.lookAt(0, 0.8, 0);
 
     let renderer;
 
@@ -164,9 +164,9 @@ function initTiffin3D() {
     container.tabIndex = 0;
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xfff4e0, 1.55));
+    scene.add(new THREE.AmbientLight(0xfff4e0, 1.25));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
     keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
 
@@ -174,26 +174,125 @@ function initTiffin3D() {
     fillLight.position.set(-4, 2, -2);
     scene.add(fillLight);
 
-    const creamMaterial = new THREE.MeshStandardMaterial({ color: 0xfff4e0, metalness: 0.42, roughness: 0.28 });
+    const createFloralTexture = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#73d5c7';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        let seed = 18;
+        const random = () => {
+            seed = (seed * 16807) % 2147483647;
+            return (seed - 1) / 2147483646;
+        };
+
+        const drawLeaf = (x, y, length, width, rotation, color) => {
+            context.save();
+            context.translate(x, y);
+            context.rotate(rotation);
+            context.fillStyle = color;
+            context.beginPath();
+            context.moveTo(0, -length / 2);
+            context.bezierCurveTo(width, -length * 0.22, width, length * 0.2, 0, length / 2);
+            context.bezierCurveTo(-width, length * 0.2, -width, -length * 0.22, 0, -length / 2);
+            context.fill();
+            context.strokeStyle = 'rgba(62, 37, 18, .13)';
+            context.lineWidth = 1.4;
+            context.beginPath();
+            context.moveTo(0, -length * 0.38);
+            context.lineTo(0, length * 0.38);
+            context.stroke();
+            context.restore();
+        };
+
+        const drawFlower = (x, y, size, rotation) => {
+            context.save();
+            context.translate(x, y);
+            context.rotate(rotation);
+
+            for (let petal = 0; petal < 5; petal++) {
+                context.save();
+                context.rotate((Math.PI * 2 * petal) / 5);
+                context.fillStyle = '#fffdf7';
+                context.beginPath();
+                context.ellipse(0, -size * 0.38, size * 0.22, size * 0.42, 0, 0, Math.PI * 2);
+                context.fill();
+                context.restore();
+            }
+
+            context.fillStyle = '#ef9ca2';
+            context.beginPath();
+            context.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+        };
+
+        const drawWrapped = (draw, x, y, ...args) => {
+            [-512, 0, 512].forEach((offsetX) => {
+                [-512, 0, 512].forEach((offsetY) => {
+                    draw(x + offsetX, y + offsetY, ...args);
+                });
+            });
+        };
+
+        for (let index = 0; index < 34; index++) {
+            drawWrapped(
+                drawLeaf,
+                random() * 512,
+                random() * 512,
+                54 + random() * 32,
+                13 + random() * 10,
+                random() * Math.PI * 2,
+                random() > 0.45 ? '#c9d94f' : '#9bc85d'
+            );
+        }
+
+        for (let index = 0; index < 20; index++) {
+            drawWrapped(drawFlower, random() * 512, random() * 512, 52 + random() * 22, random() * Math.PI * 2);
+        }
+
+        const drawDot = (x, y, radius) => {
+            context.fillStyle = 'rgba(255, 253, 247, .72)';
+            context.beginPath();
+            context.arc(x, y, radius, 0, Math.PI * 2);
+            context.fill();
+        };
+
+        for (let index = 0; index < 52; index++) {
+            drawWrapped(drawDot, random() * 512, random() * 512, 1.2 + random() * 1.4);
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(3, 1);
+        texture.encoding = THREE.sRGBEncoding;
+
+        return texture;
+    };
+
+    const floralTexture = createFloralTexture();
+    const floralMaterial = new THREE.MeshStandardMaterial({ map: floralTexture, metalness: 0.16, roughness: 0.44 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xf1eee4, metalness: 0.5, roughness: 0.24 });
     const paperMaterial = new THREE.MeshStandardMaterial({ color: 0xfffdf7, metalness: 0.35, roughness: 0.24 });
-    const brownMaterial = new THREE.MeshStandardMaterial({ color: 0x3e2512, metalness: 0.3, roughness: 0.34 });
-    const sambalMaterial = new THREE.MeshStandardMaterial({ color: 0xe4572e, metalness: 0.32, roughness: 0.3 });
     const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xf7b731, metalness: 0.36, roughness: 0.27 });
-    const pandanMaterial = new THREE.MeshStandardMaterial({ color: 0x5ba55b, metalness: 0.25, roughness: 0.35 });
 
     const group = new THREE.Group();
     group.position.y = -0.95;
     group.rotation.set(0.08, -0.55, 0);
     scene.add(group);
 
-    const createTier = (baseY, radius, height, bandMaterial) => {
+    const createTier = (baseY, radius, height) => {
         const tier = new THREE.Group();
         tier.userData.baseY = baseY;
 
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius, height, 96), creamMaterial);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.96, radius, height, 96), floralMaterial);
         tier.add(body);
 
-        const topRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.94, 0.035, 14, 96), brownMaterial);
+        const topRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.96, 0.038, 14, 96), metalMaterial);
         topRim.rotation.x = Math.PI / 2;
         topRim.position.y = height / 2;
         tier.add(topRim);
@@ -202,17 +301,6 @@ function initTiffin3D() {
         bottomRim.position.y = -height / 2;
         tier.add(bottomRim);
 
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.006, radius * 1.006, height * 0.2, 96), bandMaterial);
-        tier.add(band);
-
-        const leftClip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.08), brownMaterial);
-        leftClip.position.set(-radius - 0.035, 0.02, 0);
-        tier.add(leftClip);
-
-        const rightClip = leftClip.clone();
-        rightClip.position.x = radius + 0.035;
-        tier.add(rightClip);
-
         tier.position.y = baseY;
         group.add(tier);
 
@@ -220,38 +308,51 @@ function initTiffin3D() {
     };
 
     const tiers = [
-        createTier(0, 1.18, 0.62, pandanMaterial),
-        createTier(0.68, 1.08, 0.62, goldMaterial),
-        createTier(1.36, 0.98, 0.62, sambalMaterial),
+        createTier(0, 1.16, 0.78),
+        createTier(0.74, 1.1, 0.78),
+        createTier(1.48, 1.04, 0.78),
+        createTier(2.22, 0.98, 0.78),
     ];
 
     const lid = new THREE.Group();
-    lid.userData.baseY = 2.03;
+    lid.userData.baseY = 2.82;
 
-    const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 1.02, 0.28, 96), paperMaterial);
+    const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.02, 0.24, 96), paperMaterial);
     lid.add(lidBody);
 
-    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.04, 14, 96), brownMaterial);
+    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 14, 96), metalMaterial);
     lidRim.rotation.x = Math.PI / 2;
-    lidRim.position.y = -0.12;
+    lidRim.position.y = -0.11;
     lid.add(lidRim);
 
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 32, 18), goldMaterial);
-    knob.scale.y = 0.68;
-    knob.position.y = 0.2;
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.07, 32), goldMaterial);
+    knob.position.y = 0.16;
     lid.add(knob);
 
     lid.position.y = lid.userData.baseY;
     group.add(lid);
 
-    const handleCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-1.2, 1.52, 0),
-        new THREE.Vector3(-0.92, 2.64, 0),
-        new THREE.Vector3(0, 3.02, 0),
-        new THREE.Vector3(0.92, 2.64, 0),
-        new THREE.Vector3(1.2, 1.52, 0),
-    ]);
-    const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 48, 0.045, 14), brownMaterial);
+    const handle = new THREE.Group();
+    const handleMaterial = metalMaterial;
+    const uprightGeometry = new THREE.CylinderGeometry(0.045, 0.045, 0.82, 16);
+    const leftHandle = new THREE.Mesh(uprightGeometry, handleMaterial);
+    leftHandle.position.set(-0.68, 3.12, 0);
+    handle.add(leftHandle);
+
+    const rightHandle = leftHandle.clone();
+    rightHandle.position.x = 0.68;
+    handle.add(rightHandle);
+
+    const topHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.36, 16), handleMaterial);
+    topHandle.rotation.z = Math.PI / 2;
+    topHandle.position.y = 3.53;
+    handle.add(topHandle);
+
+    [-0.68, 0.68].forEach((x) => {
+        const corner = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), handleMaterial);
+        corner.position.set(x, 3.53, 0);
+        handle.add(corner);
+    });
     group.add(handle);
 
     const shadow = new THREE.Mesh(
@@ -352,11 +453,11 @@ function initTiffin3D() {
         group.rotation.x += (targetTilt - group.rotation.x) * 0.08;
 
         tiers.forEach((tier, index) => {
-            tier.position.y = tier.userData.baseY + (openFactor * index * 0.34);
-            tier.rotation.y = openFactor * index * 0.24;
+            tier.position.y = tier.userData.baseY + (openFactor * index * 0.16);
+            tier.rotation.y = openFactor * index * 0.18;
         });
 
-        lid.position.y = lid.userData.baseY + (openFactor * 0.82);
+        lid.position.y = lid.userData.baseY + (openFactor * 0.5);
         lid.rotation.z = openFactor * 0.12;
         shadow.scale.setScalar(1 + openFactor * 0.12);
 
