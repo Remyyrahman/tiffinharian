@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\MenuDay;
 use App\Models\Order;
 use Carbon\Carbon;
 use Filament\Pages\Page;
@@ -37,6 +38,18 @@ class DeliveryRoutePlanner extends Page
     public function routeStops(): array
     {
         $serviceDate = Carbon::parse($this->date ?: now()->toDateString());
+
+        if ($serviceDate->isWeekend()) {
+            return [];
+        }
+
+        $isClosed = MenuDay::whereDate('service_date', $serviceDate)
+            ->where('is_closed', true)
+            ->exists();
+
+        if ($isClosed) {
+            return [];
+        }
 
         $orders = Order::with(['deliveryZone', 'package'])
             ->where('meal_shift', $this->mealShift)
