@@ -53,7 +53,7 @@
                             <span>Interactive 3D</span>
                             <strong>Mangkuk tingkat</strong>
                         </div>
-                        <div class="tiffin-3d-stage" id="tiffin3d" role="img" tabindex="0" aria-label="Model 3D mangkuk tingkat Tiffin Harian. Seret untuk pusing atau tekan untuk buka tingkat."></div>
+                        <div class="tiffin-3d-stage" id="tiffin3d" role="img" aria-label="Model 3D mangkuk tingkat Tiffin Harian. Seret untuk pusing atau tekan untuk buka tingkat."></div>
                         <p>Seret untuk pusing · tekan untuk buka tingkat</p>
                     </div>
                     <div class="delivery-chip">

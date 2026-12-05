@@ -230,6 +230,17 @@ h1 em { color: var(--clay); font-style: italic; letter-spacing: -.03em; }
     touch-action: none;
 }
 .tiffin-3d-stage:active { cursor: grabbing; }
+.tiffin-3d-stage.is-unavailable {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--muted);
+    cursor: default;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    touch-action: auto;
+}
 .tiffin-3d-stage canvas { display: block; width: 100% !important; height: 100% !important; }
 .tiffin-3d-card p {
     margin: 9px 5px 2px;

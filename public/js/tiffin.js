@@ -127,7 +127,22 @@ function initLocationPicker() {
 function initTiffin3D() {
     const container = document.querySelector('#tiffin3d');
 
-    if (!container || !window.THREE) {
+    if (!container) {
+        return;
+    }
+
+    const instructions = container.closest('.tiffin-3d-card')?.querySelector('p');
+    const showFallback = () => {
+        container.classList.add('is-unavailable');
+        container.textContent = 'Model 3D tidak dapat dipaparkan pada browser ini.';
+
+        if (instructions) {
+            instructions.textContent = 'Gambaran tiffin kekal tersedia tanpa interaksi 3D.';
+        }
+    };
+
+    if (!window.THREE) {
+        showFallback();
         return;
     }
 
@@ -136,8 +151,17 @@ function initTiffin3D() {
     camera.position.set(0, 2.05, 7.15);
     camera.lookAt(0, 1.05, 0);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    let renderer;
+
+    try {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch (error) {
+        showFallback();
+        return;
+    }
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.tabIndex = 0;
     container.appendChild(renderer.domElement);
 
     scene.add(new THREE.AmbientLight(0xfff4e0, 1.55));
