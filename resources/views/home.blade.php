@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tiffin Harian — Makanan rumah dihantar di Melaka</title>
     <meta name="description" content="Pakej makan tengah hari dan malam Isnin hingga Jumaat, dihantar terus ke lokasi anda di Melaka.">
-    <link rel="stylesheet" href="{{ asset('css/tiffin.css') }}">
+    <link rel="stylesheet" href="/css/tiffin.css">
 </head>
 <body>
     <header class="site-header">
@@ -293,6 +293,6 @@
             </div>
         </div>
     </footer>
-    <script src="{{ asset('js/tiffin.js') }}" defer></script>
+    <script src="/js/tiffin.js" defer></script>
 </body>
 </html>
