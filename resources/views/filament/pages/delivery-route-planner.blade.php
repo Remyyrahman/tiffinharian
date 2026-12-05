@@ -117,7 +117,15 @@
 
             L.marker(origin).addTo(map).bindPopup('Titik mula');
             points.forEach((point) => {
-                L.marker([Number(point.latitude), Number(point.longitude)]).addTo(map).bindPopup(`#${point.sequence} ${point.label}<br>${point.address}`);
+                const popup = document.createElement('div');
+                const title = document.createElement('strong');
+                const address = document.createElement('div');
+
+                title.textContent = `#${point.sequence} ${point.label}`;
+                address.textContent = point.address;
+                popup.append(title, address);
+
+                L.marker([Number(point.latitude), Number(point.longitude)]).addTo(map).bindPopup(popup);
             });
 
             if (coordinates.length > 1) {
