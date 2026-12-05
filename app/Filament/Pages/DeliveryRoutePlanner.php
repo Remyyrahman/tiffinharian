@@ -55,12 +55,10 @@ class DeliveryRoutePlanner extends Page
             ->where('meal_shift', $this->mealShift)
             ->whereIn('status', ['confirmed', 'active'])
             ->whereDate('start_date', '<=', $serviceDate)
-            ->where(function ($query) use ($serviceDate) {
-                $query->whereNull('end_date')->orWhereDate('end_date', '>=', $serviceDate);
-            })
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get()
+            ->filter(fn (Order $order) => $order->coversServiceDate($serviceDate))
             ->values();
 
         $currentLatitude = (float) $this->originLatitude;

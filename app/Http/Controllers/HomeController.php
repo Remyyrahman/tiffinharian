@@ -59,17 +59,7 @@ class HomeController extends Controller
         $package = Package::findOrFail($data['package_id']);
         $zone = DeliveryZone::findOrFail($data['delivery_zone_id']);
         $startDate = Carbon::parse($data['start_date']);
-        $endDate = $startDate->copy();
-        $serviceDays = 1;
-
-        while ($serviceDays < 5) {
-            $endDate->addDay();
-            $isClosed = MenuDay::whereDate('service_date', $endDate)->where('is_closed', true)->exists();
-
-            if (! $endDate->isWeekend() && ! $isClosed) {
-                $serviceDays++;
-            }
-        }
+        $endDate = Order::serviceEndDate($startDate);
 
         $subtotal = $package->price_cents;
         $deliveryFee = $zone->fee_cents * 5;

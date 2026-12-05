@@ -126,6 +126,25 @@ class TiffinOrderTest extends TestCase
         $this->assertSame('Laluan bahagian 2', $urls[1]['label']);
     }
 
+    public function test_reopened_weekday_replaces_the_makeup_delivery_day(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+        $startDate = now()->next(Carbon::MONDAY);
+        $closedDay = MenuDay::create(['service_date' => $startDate->copy()->addDays(2)->toDateString(), 'is_closed' => true]);
+        $order = $this->createOrderAt($package, $zone, $startDate, 'Reopened', 2.1883, 102.2529);
+        $order->update(['end_date' => $startDate->copy()->addWeek()->toDateString()]);
+
+        $closedDay->update(['is_closed' => false]);
+
+        $planner = new DeliveryRoutePlanner;
+        $planner->mealShift = 'lunch';
+        $planner->date = $startDate->copy()->addDays(2)->toDateString();
+        $this->assertSame([$order->id], array_map(fn (array $stop) => $stop['order']->id, $planner->routeStops()));
+
+        $planner->date = $startDate->copy()->addWeek()->toDateString();
+        $this->assertSame([], $planner->routeStops());
+    }
+
     public function test_closed_weekdays_extend_the_five_day_subscription(): void
     {
         [$package, $zone] = $this->createPackageAndZone();
