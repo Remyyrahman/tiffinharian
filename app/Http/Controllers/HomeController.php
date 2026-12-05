@@ -38,8 +38,14 @@ class HomeController extends Controller
                 'date',
                 'after_or_equal:today',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    if (Carbon::parse($value)->isWeekend()) {
+                    $date = Carbon::parse($value);
+
+                    if ($date->isWeekend()) {
                         $fail('Tarikh mula mestilah hari bekerja, Isnin hingga Jumaat.');
+                    }
+
+                    if (MenuDay::whereDate('service_date', $date)->where('is_closed', true)->exists()) {
+                        $fail('Tiffin Harian tutup pada tarikh mula ini.');
                     }
                 },
             ],
@@ -58,7 +64,9 @@ class HomeController extends Controller
 
         while ($serviceDays < 5) {
             $endDate->addDay();
-            if (! $endDate->isWeekend()) {
+            $isClosed = MenuDay::whereDate('service_date', $endDate)->where('is_closed', true)->exists();
+
+            if (! $endDate->isWeekend() && ! $isClosed) {
                 $serviceDays++;
             }
         }

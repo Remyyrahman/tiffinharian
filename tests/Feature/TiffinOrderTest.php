@@ -126,6 +126,27 @@ class TiffinOrderTest extends TestCase
         $this->assertSame('Laluan bahagian 2', $urls[1]['label']);
     }
 
+    public function test_closed_weekdays_extend_the_five_day_subscription(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+        $startDate = now()->next(Carbon::MONDAY);
+        MenuDay::create(['service_date' => $startDate->copy()->addDays(2)->toDateString(), 'is_closed' => true]);
+
+        $response = $this->post(route('orders.store'), [
+            'customer_name' => 'Closure Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => $startDate->toDateString(),
+            'address' => 'Bandar Melaka',
+        ]);
+
+        $response->assertRedirect();
+        $order = Order::where('customer_name', 'Closure Customer')->firstOrFail();
+        $this->assertTrue($order->end_date->isSameDay($startDate->copy()->addWeek()));
+    }
+
     public function test_start_date_must_be_a_weekday(): void
     {
         [$package, $zone] = $this->createPackageAndZone();
