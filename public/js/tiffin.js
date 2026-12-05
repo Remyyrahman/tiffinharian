@@ -264,6 +264,7 @@ function initTiffin3D() {
 
     let dragging = false;
     let moved = false;
+    let movementDistance = 0;
     let lastX = 0;
     let lastY = 0;
     let velocity = 0;
@@ -274,6 +275,7 @@ function initTiffin3D() {
     container.addEventListener('pointerdown', (event) => {
         dragging = true;
         moved = false;
+        movementDistance = 0;
         lastX = event.clientX;
         lastY = event.clientY;
         container.setPointerCapture(event.pointerId);
@@ -287,9 +289,8 @@ function initTiffin3D() {
         const deltaX = event.clientX - lastX;
         const deltaY = event.clientY - lastY;
 
-        if (Math.abs(deltaX) + Math.abs(deltaY) > 3) {
-            moved = true;
-        }
+        movementDistance += Math.hypot(deltaX, deltaY);
+        moved = movementDistance > 6;
 
         group.rotation.y += deltaX * 0.012;
         targetTilt = Math.max(-0.22, Math.min(0.34, targetTilt + deltaY * 0.002));
