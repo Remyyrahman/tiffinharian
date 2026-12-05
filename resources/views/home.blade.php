@@ -49,12 +49,7 @@
                         <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=82" alt="Hidangan nasi dan lauk di atas meja">
                     </div>
                     <div class="tiffin-3d-card">
-                        <div class="tiffin-3d-copy">
-                            <span>Interactive 3D</span>
-                            <strong>Mangkuk tingkat</strong>
-                        </div>
                         <div class="tiffin-3d-stage" id="tiffin3d" role="img" aria-label="Model 3D mangkuk tingkat Tiffin Harian. Seret untuk pusing atau tekan untuk buka tingkat."></div>
-                        <p>Seret untuk pusing · tekan untuk buka tingkat</p>
                     </div>
                     <div class="delivery-chip">
                         <strong>2 slot</strong>

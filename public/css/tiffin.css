@@ -188,14 +188,7 @@ h1 em { color: var(--clay); font-style: italic; letter-spacing: -.03em; }
     right: 0;
     bottom: 28px;
     z-index: 3;
-    width: min(320px, 54%);
-    padding: 14px;
-    border: 1px solid rgba(255,255,255,.55);
-    border-radius: 32px;
-    background: linear-gradient(145deg, rgba(255,253,247,.92), rgba(255,244,224,.76));
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(16px);
-    transform: rotate(3deg);
+    width: min(300px, 52%);
 }
 .tiffin-3d-copy {
     display: flex;
@@ -219,12 +212,6 @@ h1 em { color: var(--clay); font-style: italic; letter-spacing: -.03em; }
 }
 .tiffin-3d-stage {
     height: 270px;
-    margin-top: 8px;
-    border-radius: 24px;
-    background:
-        radial-gradient(circle at 50% 78%, rgba(228,87,46,.2), transparent 32%),
-        radial-gradient(circle at 50% 20%, rgba(247,183,49,.22), transparent 42%),
-        linear-gradient(180deg, rgba(91,165,91,.12), rgba(255,253,247,.12));
     cursor: grab;
     overflow: hidden;
     touch-action: none;
