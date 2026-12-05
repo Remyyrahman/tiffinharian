@@ -1,0 +1,25 @@
+# https://docs.devin.ai/onboard-devin/environment-yaml
+# Commands run from the repo root.
+initialize: |
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq php-cli php-mbstring php-xml php-curl php-zip php-mysql php-sqlite3 php-gd php-intl composer mariadb-client
+maintenance: |
+  composer install --no-interaction
+knowledge:
+  - name: setup
+    contents: |
+      cp .env.example .env
+      php artisan key:generate
+      docker compose up -d mariadb
+      php artisan migrate:fresh --seed
+  - name: test
+    contents: |
+      php artisan test
+  - name: startup
+    contents: |
+      php artisan serve --host=0.0.0.0 --port=8000
+      # Customer site: http://localhost:8000; admin: http://localhost:8000/admin
+      # Seeded admin: admin@tiffinharian.test / password
+  - name: lint
+    contents: |
+      vendor/bin/pint --dirty
