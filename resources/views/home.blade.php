@@ -67,9 +67,9 @@
 
         <section class="stats" aria-label="Ringkasan servis">
             <div class="container stats-grid">
-                <div class="stat"><strong>3</strong><span>Pakej berstruktur</span></div>
+                <div class="stat"><strong>{{ $packageCount }}</strong><span>Pakej berstruktur</span></div>
                 <div class="stat"><strong>5</strong><span>Hari penghantaran</span></div>
-                <div class="stat"><strong>24</strong><span>Tiffin disahkan sistem</span></div>
+                <div class="stat"><strong>{{ $containerCount }}</strong><span>Tiffin disahkan sistem</span></div>
                 <div class="stat"><strong>2</strong><span>Slot lunch & dinner</span></div>
             </div>
         </section>
@@ -247,8 +247,8 @@
                         </div>
                         <div class="field">
                             <label for="start_date">Tarikh mula</label>
-                            <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" required>
-                            <span class="form-help">Pakej dikira untuk 5 hari bekerja.</span>
+                            <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" min="{{ now()->toDateString() }}" required>
+                            <span class="form-help">Pilih Isnin-Jumaat; pakej dikira untuk 5 hari bekerja.</span>
                             @error('start_date')<span class="error-text">{{ $message }}</span>@enderror
                         </div>
                         <div class="field full">

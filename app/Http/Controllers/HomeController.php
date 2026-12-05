@@ -6,6 +6,7 @@ use App\Models\DeliveryZone;
 use App\Models\MenuDay;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\TiffinContainer;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ class HomeController extends Controller
             'packages' => Package::where('is_active', true)->orderBy('sort_order')->get(),
             'zones' => DeliveryZone::where('is_active', true)->orderBy('fee_cents')->get(),
             'menuDays' => MenuDay::whereDate('service_date', '>=', now()->toDateString())->orderBy('service_date')->limit(10)->get(),
+            'packageCount' => Package::where('is_active', true)->count(),
+            'containerCount' => TiffinContainer::count(),
         ]);
     }
 
@@ -30,7 +33,16 @@ class HomeController extends Controller
             'package_id' => ['required', 'exists:packages,id'],
             'delivery_zone_id' => ['required', 'exists:delivery_zones,id'],
             'meal_shift' => ['required', 'in:lunch,dinner'],
-            'start_date' => ['required', 'date', 'after_or_equal:today'],
+            'start_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (Carbon::parse($value)->isWeekend()) {
+                        $fail('Tarikh mula mestilah hari bekerja, Isnin hingga Jumaat.');
+                    }
+                },
+            ],
             'address' => ['required', 'string', 'max:1000'],
             'google_maps_url' => ['nullable', 'url', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -51,8 +63,13 @@ class HomeController extends Controller
 
         $subtotal = $package->price_cents;
         $deliveryFee = $zone->fee_cents * 5;
+
+        do {
+            $orderNumber = 'TH-'.$startDate->format('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
+        } while (Order::where('order_number', $orderNumber)->exists());
+
         $order = Order::create([
-            'order_number' => 'TH-'.$startDate->format('ymd').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 6)),
+            'order_number' => $orderNumber,
             'package_id' => $package->id,
             'delivery_zone_id' => $zone->id,
             'customer_name' => $data['customer_name'],

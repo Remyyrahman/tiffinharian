@@ -14,20 +14,7 @@ class TiffinOrderTest extends TestCase
 
     public function test_customer_order_is_recorded_before_whatsapp_redirect(): void
     {
-        $package = Package::create([
-            'name' => 'Tiffin Solo',
-            'slug' => 'tiffin-solo',
-            'price_cents' => 6500,
-            'servings' => 1,
-            'includes' => ['Nasi'],
-            'is_active' => true,
-        ]);
-        $zone = DeliveryZone::create([
-            'name' => 'Melaka Tengah',
-            'areas' => 'Bandar Melaka',
-            'fee_cents' => 500,
-            'is_active' => true,
-        ]);
+        [$package, $zone] = $this->createPackageAndZone();
         $startDate = now()->next(Carbon::MONDAY);
 
         $response = $this->post(route('orders.store'), [
@@ -51,5 +38,43 @@ class TiffinOrderTest extends TestCase
             'total_cents' => 9000,
             'status' => 'pending',
         ]);
+    }
+
+    public function test_start_date_must_be_a_weekday(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+
+        $response = $this->from('/')->post(route('orders.store'), [
+            'customer_name' => 'Test Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => now()->next(Carbon::SATURDAY)->toDateString(),
+            'address' => 'Bandar Melaka',
+        ]);
+
+        $response->assertSessionHasErrors('start_date');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    private function createPackageAndZone(): array
+    {
+        $package = Package::create([
+            'name' => 'Tiffin Solo',
+            'slug' => 'tiffin-solo',
+            'price_cents' => 6500,
+            'servings' => 1,
+            'includes' => ['Nasi'],
+            'is_active' => true,
+        ]);
+        $zone = DeliveryZone::create([
+            'name' => 'Melaka Tengah',
+            'areas' => 'Bandar Melaka',
+            'fee_cents' => 500,
+            'is_active' => true,
+        ]);
+
+        return [$package, $zone];
     }
 }
