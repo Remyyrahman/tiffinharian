@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initOrderEstimate();
     initLocationPicker();
+    initTiffin3D();
 });
 
 function initOrderEstimate() {
@@ -121,4 +122,221 @@ function initLocationPicker() {
     if (hasSavedLocation) {
         status.textContent = `Pin tersimpan: ${savedLatitude}, ${savedLongitude}`;
     }
+}
+
+function initTiffin3D() {
+    const container = document.querySelector('#tiffin3d');
+
+    if (!container || !window.THREE) {
+        return;
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 2.05, 7.15);
+    camera.lookAt(0, 1.05, 0);
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xfff4e0, 1.55));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xf7b731, 0.8);
+    fillLight.position.set(-4, 2, -2);
+    scene.add(fillLight);
+
+    const creamMaterial = new THREE.MeshStandardMaterial({ color: 0xfff4e0, metalness: 0.42, roughness: 0.28 });
+    const paperMaterial = new THREE.MeshStandardMaterial({ color: 0xfffdf7, metalness: 0.35, roughness: 0.24 });
+    const brownMaterial = new THREE.MeshStandardMaterial({ color: 0x3e2512, metalness: 0.3, roughness: 0.34 });
+    const sambalMaterial = new THREE.MeshStandardMaterial({ color: 0xe4572e, metalness: 0.32, roughness: 0.3 });
+    const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xf7b731, metalness: 0.36, roughness: 0.27 });
+    const pandanMaterial = new THREE.MeshStandardMaterial({ color: 0x5ba55b, metalness: 0.25, roughness: 0.35 });
+
+    const group = new THREE.Group();
+    group.position.y = -0.95;
+    group.rotation.set(0.08, -0.55, 0);
+    scene.add(group);
+
+    const createTier = (baseY, radius, height, bandMaterial) => {
+        const tier = new THREE.Group();
+        tier.userData.baseY = baseY;
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius, height, 96), creamMaterial);
+        tier.add(body);
+
+        const topRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.94, 0.035, 14, 96), brownMaterial);
+        topRim.rotation.x = Math.PI / 2;
+        topRim.position.y = height / 2;
+        tier.add(topRim);
+
+        const bottomRim = topRim.clone();
+        bottomRim.position.y = -height / 2;
+        tier.add(bottomRim);
+
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.006, radius * 1.006, height * 0.2, 96), bandMaterial);
+        tier.add(band);
+
+        const leftClip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.08), brownMaterial);
+        leftClip.position.set(-radius - 0.035, 0.02, 0);
+        tier.add(leftClip);
+
+        const rightClip = leftClip.clone();
+        rightClip.position.x = radius + 0.035;
+        tier.add(rightClip);
+
+        tier.position.y = baseY;
+        group.add(tier);
+
+        return tier;
+    };
+
+    const tiers = [
+        createTier(0, 1.18, 0.62, pandanMaterial),
+        createTier(0.68, 1.08, 0.62, goldMaterial),
+        createTier(1.36, 0.98, 0.62, sambalMaterial),
+    ];
+
+    const lid = new THREE.Group();
+    lid.userData.baseY = 2.03;
+
+    const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 1.02, 0.28, 96), paperMaterial);
+    lid.add(lidBody);
+
+    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.04, 14, 96), brownMaterial);
+    lidRim.rotation.x = Math.PI / 2;
+    lidRim.position.y = -0.12;
+    lid.add(lidRim);
+
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 32, 18), goldMaterial);
+    knob.scale.y = 0.68;
+    knob.position.y = 0.2;
+    lid.add(knob);
+
+    lid.position.y = lid.userData.baseY;
+    group.add(lid);
+
+    const handleCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.2, 1.52, 0),
+        new THREE.Vector3(-0.92, 2.64, 0),
+        new THREE.Vector3(0, 3.02, 0),
+        new THREE.Vector3(0.92, 2.64, 0),
+        new THREE.Vector3(1.2, 1.52, 0),
+    ]);
+    const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 48, 0.045, 14), brownMaterial);
+    group.add(handle);
+
+    const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(1.42, 64),
+        new THREE.MeshBasicMaterial({ color: 0x3e2512, transparent: true, opacity: 0.13 })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -1.3;
+    scene.add(shadow);
+
+    let dragging = false;
+    let moved = false;
+    let lastX = 0;
+    let lastY = 0;
+    let velocity = 0;
+    let targetTilt = 0.08;
+    let openTarget = 0;
+    let openFactor = 0;
+
+    container.addEventListener('pointerdown', (event) => {
+        dragging = true;
+        moved = false;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        container.setPointerCapture(event.pointerId);
+    });
+
+    container.addEventListener('pointermove', (event) => {
+        if (!dragging) {
+            return;
+        }
+
+        const deltaX = event.clientX - lastX;
+        const deltaY = event.clientY - lastY;
+
+        if (Math.abs(deltaX) + Math.abs(deltaY) > 3) {
+            moved = true;
+        }
+
+        group.rotation.y += deltaX * 0.012;
+        targetTilt = Math.max(-0.22, Math.min(0.34, targetTilt + deltaY * 0.002));
+        velocity = deltaX * 0.0018;
+        lastX = event.clientX;
+        lastY = event.clientY;
+    });
+
+    container.addEventListener('pointerup', (event) => {
+        dragging = false;
+        container.releasePointerCapture(event.pointerId);
+
+        if (!moved) {
+            openTarget = openTarget ? 0 : 1;
+        }
+    });
+
+    container.addEventListener('pointercancel', () => {
+        dragging = false;
+    });
+
+    container.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openTarget = openTarget ? 0 : 1;
+        }
+
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            group.rotation.y += event.key === 'ArrowLeft' ? -0.22 : 0.22;
+        }
+    });
+
+    const resize = () => {
+        const width = Math.max(container.clientWidth, 1);
+        const height = Math.max(container.clientHeight, 1);
+
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+    };
+
+    new ResizeObserver(resize).observe(container);
+    resize();
+
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+        requestAnimationFrame(animate);
+
+        const delta = clock.getDelta();
+
+        if (!dragging) {
+            group.rotation.y += delta * 0.32 + velocity;
+            velocity *= 0.94;
+        }
+
+        openFactor += (openTarget - openFactor) * 0.085;
+        group.rotation.x += (targetTilt - group.rotation.x) * 0.08;
+
+        tiers.forEach((tier, index) => {
+            tier.position.y = tier.userData.baseY + (openFactor * index * 0.34);
+            tier.rotation.y = openFactor * index * 0.24;
+        });
+
+        lid.position.y = lid.userData.baseY + (openFactor * 0.82);
+        lid.rotation.z = openFactor * 0.12;
+        shadow.scale.setScalar(1 + openFactor * 0.12);
+
+        renderer.render(scene, camera);
+    };
+
+    animate();
 }
