@@ -19,10 +19,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $host = request()->headers->get('X-Forwarded-Host', request()->headers->get('Host', ''));
-
-        if (str_contains(strtolower($host), '.preview.devinapps.com')) {
-            config(['app.asset_url' => '/']);
-        }
+        config(['app.asset_url' => '/']);
     }
 }
