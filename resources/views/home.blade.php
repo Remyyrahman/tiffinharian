@@ -222,7 +222,7 @@
                             <select id="package_id" name="package_id" required>
                                 <option value="">Pilih pakej</option>
                                 @foreach($packages as $package)
-                                    <option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>{{ $package->name }} — {{ $package->price }}</option>
+                                    <option value="{{ $package->id }}" data-price="{{ $package->price_cents }}" @selected(old('package_id') == $package->id)>{{ $package->name }} — {{ $package->price }}</option>
                                 @endforeach
                             </select>
                             @error('package_id')<span class="error-text">{{ $message }}</span>@enderror
@@ -232,7 +232,7 @@
                             <select id="delivery_zone_id" name="delivery_zone_id" required>
                                 <option value="">Pilih zon</option>
                                 @foreach($zones as $zone)
-                                    <option value="{{ $zone->id }}" @selected(old('delivery_zone_id') == $zone->id)>{{ $zone->name }} — {{ $zone->fee }}/hari</option>
+                                    <option value="{{ $zone->id }}" data-fee="{{ $zone->fee_cents }}" @selected(old('delivery_zone_id') == $zone->id)>{{ $zone->name }} — {{ $zone->fee }}/hari</option>
                                 @endforeach
                             </select>
                             @error('delivery_zone_id')<span class="error-text">{{ $message }}</span>@enderror
@@ -267,6 +267,11 @@
                             @error('notes')<span class="error-text">{{ $message }}</span>@enderror
                         </div>
                     </div>
+                    <div class="estimate-box" id="orderEstimate" hidden>
+                        <span>Anggaran 5 hari</span>
+                        <strong id="estimateTotal">RM0.00</strong>
+                        <small id="estimateBreakdown"></small>
+                    </div>
                     <div class="form-footer">
                         <p>Order masih tertakluk pada pengesahan slot dan pembayaran penuh.</p>
                         <button class="btn btn-primary" type="submit">Cipta order & buka WhatsApp</button>
@@ -288,5 +293,6 @@
             </div>
         </div>
     </footer>
+    <script src="{{ asset('js/tiffin.js') }}" defer></script>
 </body>
 </html>

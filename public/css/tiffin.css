@@ -307,6 +307,20 @@ textarea { min-height: 104px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(23,63,50,.08); }
 .form-help { color: var(--muted); font-size: 12px; }
 .error-text { color: #a33b28; font-size: 12px; font-weight: 700; }
+.estimate-box {
+    margin-top: 20px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(23,63,50,.18);
+    background: var(--mint);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 18px;
+    align-items: center;
+}
+.estimate-box span { color: var(--green); font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.estimate-box strong { font-family: Fraunces, serif; color: var(--green); font-size: 34px; line-height: 1; grid-row: span 2; }
+.estimate-box small { color: var(--muted); font-weight: 700; }
 .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 22px; }
 .form-footer p { color: var(--muted); font-size: 13px; margin: 0; }
 .footer { background: var(--green); color: white; padding: 48px 0; }
