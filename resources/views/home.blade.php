@@ -205,7 +205,7 @@
                         <div class="hour-row"><span>Hari</span><b>Isnin - Jumaat</b></div>
                     </div>
                 </div>
-                <form class="order-form" method="POST" action="{{ route('orders.store') }}">
+                <form class="order-form" method="POST" action="{{ route('orders.store', [], false) }}">
                     @csrf
                     <div class="form-grid">
                         <div class="field">
