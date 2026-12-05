@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\DeliveryRoutePlanner;
 use App\Models\DeliveryZone;
+use App\Models\MenuDay;
 use App\Models\Order;
 use App\Models\Package;
 use Carbon\Carbon;
@@ -82,6 +83,47 @@ class TiffinOrderTest extends TestCase
 
         $this->assertSame([$nearOrder->id, $farOrder->id], array_map(fn (array $stop) => $stop['order']->id, $stops));
         $this->assertStringContainsString('google.com/maps/dir', $planner->googleMapsRouteUrl());
+    }
+
+    public function test_route_planner_excludes_weekends_and_closed_menu_days(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+        $startDate = now()->next(Carbon::MONDAY);
+        $order = $this->createOrderAt($package, $zone, $startDate, 'ServiceDay', 2.1883, 102.2529);
+        $order->update(['end_date' => null]);
+
+        $planner = new DeliveryRoutePlanner;
+        $planner->mealShift = 'lunch';
+        $planner->date = $startDate->copy()->addDay()->toDateString();
+        $this->assertCount(1, $planner->routeStops());
+
+        $planner->date = $startDate->copy()->next(Carbon::SATURDAY)->toDateString();
+        $this->assertSame([], $planner->routeStops());
+
+        $closedDate = $startDate->copy()->addDay();
+        MenuDay::create(['service_date' => $closedDate->toDateString(), 'is_closed' => true]);
+        $planner->date = $closedDate->toDateString();
+        $this->assertSame([], $planner->routeStops());
+    }
+
+    public function test_long_routes_are_split_into_mobile_compatible_map_links(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+        $startDate = now()->next(Carbon::MONDAY);
+
+        foreach (range(1, 5) as $index) {
+            $this->createOrderAt($package, $zone, $startDate, 'Stop'.$index, 2.1880 + ($index / 1000), 102.2520 + ($index / 1000));
+        }
+
+        $planner = new DeliveryRoutePlanner;
+        $planner->date = $startDate->toDateString();
+        $planner->mealShift = 'lunch';
+
+        $urls = $planner->googleMapsRouteUrls();
+
+        $this->assertCount(2, $urls);
+        $this->assertSame('Laluan bahagian 1', $urls[0]['label']);
+        $this->assertSame('Laluan bahagian 2', $urls[1]['label']);
     }
 
     public function test_start_date_must_be_a_weekday(): void
