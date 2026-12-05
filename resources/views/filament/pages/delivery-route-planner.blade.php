@@ -14,7 +14,7 @@
             <x-slot name="heading">Tetapan laluan</x-slot>
             <x-slot name="description">Pilih tarikh dan shift; sistem susun hentian menggunakan lokasi terdekat berturut-turut dari titik mula.</x-slot>
 
-            <form method="GET" action="/admin/delivery-route-planner" class="space-y-4">
+            <form method="GET" action="delivery-route-planner" class="space-y-4">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">
                     Tarikh delivery
                     <input type="date" name="date" value="{{ $date }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-900">
