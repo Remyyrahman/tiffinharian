@@ -16,7 +16,8 @@ knowledge:
       grep -q '^APP_KEY=base64:' .env || php artisan key:generate
       docker compose up -d mariadb
       until docker compose exec -T mariadb mariadb-admin ping -uroot -proot --silent >/dev/null 2>&1; do sleep 2; done
-      php artisan migrate --seed
+      php artisan migrate
+      if [ "$(docker compose exec -T mariadb mariadb -uroot -proot tiffinharian -Nse 'SELECT COUNT(*) FROM packages' 2>/dev/null)" = "0" ]; then php artisan db:seed; fi
   - name: test
     contents: |
       php artisan test
