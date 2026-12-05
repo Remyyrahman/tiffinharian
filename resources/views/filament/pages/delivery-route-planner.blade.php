@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     @php
         $stops = $this->routeStops();
-        $routeUrl = $this->googleMapsRouteUrl();
+        $routeUrls = $this->googleMapsRouteUrls();
     @endphp
 
     <style>
@@ -47,11 +47,11 @@
                     <strong>{{ count($stops) }}</strong> hentian · sekitar <strong>{{ $this->totalDistanceKilometers() }} km</strong> jarak jalan terdekat.
                 </div>
 
-                @if($routeUrl)
-                    <a href="{{ $routeUrl }}" target="_blank" class="fi-btn fi-btn-color-primary inline-flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">
-                        Buka laluan Google Maps
+                @foreach($routeUrls as $routeLink)
+                    <a href="{{ $routeLink['url'] }}" target="_blank" class="fi-btn fi-btn-color-primary inline-flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">
+                        {{ $routeLink['label'] }}
                     </a>
-                @endif
+                @endforeach
             </form>
         </x-filament::section>
 

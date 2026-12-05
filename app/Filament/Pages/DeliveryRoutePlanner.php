@@ -93,30 +93,47 @@ class DeliveryRoutePlanner extends Page
             ->all();
     }
 
-    public function googleMapsRouteUrl(): ?string
+    public function googleMapsRouteUrls(): array
     {
-        $stops = $this->routeStops();
-
-        if ($stops === []) {
-            return null;
-        }
-
-        $coordinates = collect($stops)
+        $coordinates = collect($this->routeStops())
             ->map(fn (array $stop) => $stop['order']->latitude.','.$stop['order']->longitude)
             ->values();
 
-        $query = [
-            'api' => 1,
-            'travelmode' => 'driving',
-            'origin' => $this->originLatitude.','.$this->originLongitude,
-            'destination' => $coordinates->last(),
-        ];
-
-        if ($coordinates->count() > 1) {
-            $query['waypoints'] = $coordinates->slice(0, -1)->implode('|');
+        if ($coordinates->isEmpty()) {
+            return [];
         }
 
-        return 'https://www.google.com/maps/dir/?'.http_build_query($query);
+        $chunks = $coordinates->chunk(4)->values();
+        $urls = [];
+        $origin = $this->originLatitude.','.$this->originLongitude;
+
+        foreach ($chunks as $index => $chunk) {
+            $chunk = $chunk->values();
+            $query = [
+                'api' => 1,
+                'travelmode' => 'driving',
+                'origin' => $origin,
+                'destination' => $chunk->last(),
+            ];
+
+            if ($chunk->count() > 1) {
+                $query['waypoints'] = $chunk->slice(0, -1)->implode('|');
+            }
+
+            $urls[] = [
+                'label' => $chunks->count() === 1 ? 'Buka laluan Google Maps' : 'Laluan bahagian '.($index + 1),
+                'url' => 'https://www.google.com/maps/dir/?'.http_build_query($query),
+            ];
+
+            $origin = $chunk->last();
+        }
+
+        return $urls;
+    }
+
+    public function googleMapsRouteUrl(): ?string
+    {
+        return $this->googleMapsRouteUrls()[0]['url'] ?? null;
     }
 
     private function distanceKilometers(float $fromLatitude, float $fromLongitude, float $toLatitude, float $toLongitude): float
