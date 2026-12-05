@@ -129,7 +129,7 @@
             });
 
             if (coordinates.length > 1) {
-                L.polyline(coordinates, { color: '#173f32', weight: 4, opacity: 0.75 }).addTo(map);
+                L.polyline(coordinates, { color: '#E4572E', weight: 4, opacity: 0.75 }).addTo(map);
 
                 const fitRoute = () => {
                     map.invalidateSize();
