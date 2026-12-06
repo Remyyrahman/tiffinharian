@@ -1,9 +1,11 @@
-document.addEventListener('DOMContentLoaded', () => {
+const initialisePushSetup = () => {
     const root = document.querySelector('[data-push-setup]');
 
-    if (!root) {
+    if (!root || root.dataset.pushInitialized) {
         return;
     }
+
+    root.dataset.pushInitialized = 'true';
 
     const status = root.querySelector('[data-push-status]');
     const enableButton = root.querySelector('[data-push-enable]');
@@ -72,10 +74,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const registration = await navigator.serviceWorker.register('/sw.js');
         const subscription = await registration.pushManager.getSubscription();
 
-        setSubscribedState(Boolean(subscription));
-        setStatus(subscription
-            ? 'Peranti ini sudah subscribe untuk push notification admin.'
-            : 'Peranti ini belum subscribe. Tekan Enable push notifications.');
+        if (subscription) {
+            try {
+                await request(subscribeUrl, subscription.toJSON(), 'POST');
+                setSubscribedState(true);
+                setStatus('Peranti ini sudah subscribe untuk push notification admin.');
+            } catch (error) {
+                setSubscribedState(false);
+                setStatus('Subscription browser wujud tetapi belum tersimpan dalam server. Tekan Enable push notifications untuk cuba semula.', true);
+            }
+        } else {
+            setSubscribedState(false);
+            setStatus('Peranti ini belum subscribe. Tekan Enable push notifications.');
+        }
 
         enableButton?.addEventListener('click', async () => {
             try {
@@ -124,4 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initialise().catch((error) => {
         setStatus(error.message || 'Push notification tidak dapat disediakan.', true);
     });
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialisePushSetup, { once: true });
+} else {
+    initialisePushSetup();
+}
