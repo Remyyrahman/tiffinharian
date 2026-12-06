@@ -164,15 +164,23 @@ function initTiffin3D() {
     container.tabIndex = 0;
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xfff4e0, 1.25));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+    scene.add(new THREE.AmbientLight(0xfff4e0, 0.75));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
     keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf7b731, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xffdf7d, 0.9);
     fillLight.position.set(-4, 2, -2);
     scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9ff5e8, 0.75);
+    rimLight.position.set(0, 4, -5);
+    scene.add(rimLight);
 
     const createFloralTexture = () => {
         const canvas = document.createElement('canvas');
@@ -180,7 +188,7 @@ function initTiffin3D() {
         canvas.height = 512;
 
         const context = canvas.getContext('2d');
-        context.fillStyle = '#73d5c7';
+        context.fillStyle = '#12aa9c';
         context.fillRect(0, 0, canvas.width, canvas.height);
 
         let seed = 18;
@@ -223,7 +231,7 @@ function initTiffin3D() {
                 context.restore();
             }
 
-            context.fillStyle = '#ef9ca2';
+            context.fillStyle = '#ef5f7d';
             context.beginPath();
             context.arc(0, 0, size * 0.16, 0, Math.PI * 2);
             context.fill();
@@ -246,7 +254,7 @@ function initTiffin3D() {
                 54 + random() * 32,
                 13 + random() * 10,
                 random() * Math.PI * 2,
-                random() > 0.45 ? '#c9d94f' : '#9bc85d'
+                random() > 0.45 ? '#d8ec39' : '#67bd47'
             );
         }
 
@@ -275,8 +283,8 @@ function initTiffin3D() {
     };
 
     const floralTexture = createFloralTexture();
-    const floralMaterial = new THREE.MeshStandardMaterial({ map: floralTexture, metalness: 0.16, roughness: 0.44 });
-    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xf1eee4, metalness: 0.5, roughness: 0.24 });
+    const floralMaterial = new THREE.MeshStandardMaterial({ map: floralTexture, metalness: 0.02, roughness: 0.28 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xfffbef, metalness: 0.58, roughness: 0.18 });
     const paperMaterial = new THREE.MeshStandardMaterial({ color: 0xfffdf7, metalness: 0.35, roughness: 0.24 });
     const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xf7b731, metalness: 0.36, roughness: 0.27 });
 
