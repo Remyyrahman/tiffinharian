@@ -415,8 +415,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--green); box-shad
     .hero-visual { min-height: 390px; margin-top: 10px; }
     .photo-main { inset: 18px 44px 52px 8px; border-radius: 130px 130px 28px 28px; }
     .photo-small { width: 150px; height: 175px; bottom: 20px; }
-    .tiffin-3d-card { width: min(245px, 58%); padding: 10px; border-radius: 24px; }
-    .tiffin-3d-stage { height: 190px; border-radius: 18px; }
+    .tiffin-3d-card { width: min(265px, 62%); }
+    .tiffin-3d-stage { height: 215px; }
     .tiffin-3d-copy strong { font-size: 16px; }
     .tiffin-3d-card p { font-size: 10px; }
     .delivery-chip { width: 175px; padding: 15px; }

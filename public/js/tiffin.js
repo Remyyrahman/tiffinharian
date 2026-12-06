@@ -184,12 +184,14 @@ function initTiffin3D() {
 
     const createFloralTexture = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
+        canvas.width = 2048;
         canvas.height = 512;
 
         const context = canvas.getContext('2d');
-        context.fillStyle = '#12aa9c';
+        context.fillStyle = '#fff0bc';
         context.fillRect(0, 0, canvas.width, canvas.height);
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
 
         let seed = 18;
         const random = () => {
@@ -221,72 +223,81 @@ function initTiffin3D() {
             context.translate(x, y);
             context.rotate(rotation);
 
-            for (let petal = 0; petal < 5; petal++) {
+            for (let petal = 0; petal < 7; petal++) {
                 context.save();
-                context.rotate((Math.PI * 2 * petal) / 5);
-                context.fillStyle = '#fffdf7';
+                context.rotate((Math.PI * 2 * petal) / 7);
+                context.fillStyle = '#e93646';
+                context.strokeStyle = 'rgba(155, 25, 38, .34)';
+                context.lineWidth = 2;
                 context.beginPath();
-                context.ellipse(0, -size * 0.38, size * 0.22, size * 0.42, 0, 0, Math.PI * 2);
+                context.ellipse(0, -size * 0.34, size * 0.15, size * 0.38, 0, 0, Math.PI * 2);
                 context.fill();
+                context.stroke();
                 context.restore();
             }
 
-            context.fillStyle = '#ef5f7d';
+            context.fillStyle = '#fff8d8';
             context.beginPath();
-            context.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+            context.arc(0, 0, size * 0.18, 0, Math.PI * 2);
+            context.fill();
+            context.fillStyle = '#d82839';
+            context.beginPath();
+            context.arc(0, 0, size * 0.075, 0, Math.PI * 2);
             context.fill();
             context.restore();
         };
 
         const drawWrapped = (draw, x, y, ...args) => {
-            [-512, 0, 512].forEach((offsetX) => {
-                [-512, 0, 512].forEach((offsetY) => {
+            [-canvas.width, 0, canvas.width].forEach((offsetX) => {
+                [-canvas.height, 0, canvas.height].forEach((offsetY) => {
                     draw(x + offsetX, y + offsetY, ...args);
                 });
             });
         };
 
-        for (let index = 0; index < 34; index++) {
+        for (let index = 0; index < 30; index++) {
             drawWrapped(
                 drawLeaf,
-                random() * 512,
-                random() * 512,
-                54 + random() * 32,
-                13 + random() * 10,
+                random() * canvas.width,
+                random() * canvas.height,
+                96 + random() * 30,
+                20 + random() * 10,
                 random() * Math.PI * 2,
-                random() > 0.45 ? '#d8ec39' : '#67bd47'
+                random() > 0.45 ? '#a8d65c' : '#68b84d'
             );
         }
 
-        for (let index = 0; index < 20; index++) {
-            drawWrapped(drawFlower, random() * 512, random() * 512, 52 + random() * 22, random() * Math.PI * 2);
+        for (let index = 0; index < 18; index++) {
+            drawWrapped(drawFlower, random() * canvas.width, random() * canvas.height, 118 + random() * 30, random() * Math.PI * 2);
         }
 
         const drawDot = (x, y, radius) => {
-            context.fillStyle = 'rgba(255, 253, 247, .72)';
+            context.fillStyle = 'rgba(227, 54, 70, .32)';
             context.beginPath();
             context.arc(x, y, radius, 0, Math.PI * 2);
             context.fill();
         };
 
-        for (let index = 0; index < 52; index++) {
-            drawWrapped(drawDot, random() * 512, random() * 512, 1.2 + random() * 1.4);
+        for (let index = 0; index < 64; index++) {
+            drawWrapped(drawDot, random() * canvas.width, random() * canvas.height, 1.4 + random() * 1.8);
         }
 
         const texture = new THREE.CanvasTexture(canvas);
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
-        texture.repeat.set(3, 1);
+        texture.repeat.set(2, 1);
         texture.encoding = THREE.sRGBEncoding;
+        texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
         return texture;
     };
 
     const floralTexture = createFloralTexture();
     const floralMaterial = new THREE.MeshStandardMaterial({ map: floralTexture, metalness: 0.02, roughness: 0.28 });
-    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xfffbef, metalness: 0.58, roughness: 0.18 });
-    const paperMaterial = new THREE.MeshStandardMaterial({ color: 0xfffdf7, metalness: 0.35, roughness: 0.24 });
-    const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xf7b731, metalness: 0.36, roughness: 0.27 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xd9e2e6, metalness: 0.72, roughness: 0.2 });
+    const paperMaterial = new THREE.MeshStandardMaterial({ color: 0xfff0bc, metalness: 0.18, roughness: 0.3 });
+    const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xf7c531, metalness: 0.3, roughness: 0.25 });
+    const blueMaterial = new THREE.MeshStandardMaterial({ color: 0x2d9ec4, metalness: 0.28, roughness: 0.22 });
 
     const group = new THREE.Group();
     group.position.y = -0.95;
@@ -300,7 +311,7 @@ function initTiffin3D() {
         const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.96, radius, height, 96), floralMaterial);
         tier.add(body);
 
-        const topRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.96, 0.038, 14, 96), metalMaterial);
+        const topRim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.96, 0.052, 16, 96), blueMaterial);
         topRim.rotation.x = Math.PI / 2;
         topRim.position.y = height / 2;
         tier.add(topRim);
@@ -309,6 +320,11 @@ function initTiffin3D() {
         bottomRim.position.y = -height / 2;
         tier.add(bottomRim);
 
+        const bottomTrim = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.026, 12, 96), goldMaterial);
+        bottomTrim.rotation.x = Math.PI / 2;
+        bottomTrim.position.y = -height / 2 - 0.035;
+        tier.add(bottomTrim);
+
         tier.position.y = baseY;
         group.add(tier);
 
@@ -316,51 +332,81 @@ function initTiffin3D() {
     };
 
     const tiers = [
-        createTier(0, 1.16, 0.78),
-        createTier(0.74, 1.1, 0.78),
-        createTier(1.48, 1.04, 0.78),
-        createTier(2.22, 0.98, 0.78),
+        createTier(0, 1.08, 0.72),
+        createTier(0.74, 1.08, 0.72),
+        createTier(1.48, 1.08, 0.72),
     ];
 
     const lid = new THREE.Group();
-    lid.userData.baseY = 2.82;
+    lid.userData.baseY = 2.02;
 
-    const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.02, 0.24, 96), paperMaterial);
+    const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.1, 0.26, 96), paperMaterial);
     lid.add(lidBody);
 
-    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 14, 96), metalMaterial);
-    lidRim.rotation.x = Math.PI / 2;
-    lidRim.position.y = -0.11;
-    lid.add(lidRim);
+    const lidBlueRim = new THREE.Mesh(new THREE.TorusGeometry(1.07, 0.055, 16, 96), blueMaterial);
+    lidBlueRim.rotation.x = Math.PI / 2;
+    lidBlueRim.position.y = -0.13;
+    lid.add(lidBlueRim);
 
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.07, 32), goldMaterial);
-    knob.position.y = 0.16;
-    lid.add(knob);
+    const lidGoldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.032, 12, 96), goldMaterial);
+    lidGoldTrim.rotation.x = Math.PI / 2;
+    lidGoldTrim.position.y = 0.13;
+    lid.add(lidGoldTrim);
+
+    const lidRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 12, 64), metalMaterial);
+    lidRing.rotation.x = Math.PI / 2;
+    lidRing.position.y = 0.19;
+    lid.add(lidRing);
 
     lid.position.y = lid.userData.baseY;
     group.add(lid);
 
     const handle = new THREE.Group();
-    const handleMaterial = metalMaterial;
-    const uprightGeometry = new THREE.CylinderGeometry(0.045, 0.045, 0.82, 16);
-    const leftHandle = new THREE.Mesh(uprightGeometry, handleMaterial);
-    leftHandle.position.set(-0.68, 3.12, 0);
-    handle.add(leftHandle);
+    const createRod = (start, end, radius = 0.045) => {
+        const from = new THREE.Vector3(...start);
+        const to = new THREE.Vector3(...end);
+        const direction = to.clone().sub(from);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 16), metalMaterial);
 
-    const rightHandle = leftHandle.clone();
-    rightHandle.position.x = 0.68;
-    handle.add(rightHandle);
+        rod.position.copy(from).add(to).multiplyScalar(0.5);
+        rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
 
-    const topHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.36, 16), handleMaterial);
-    topHandle.rotation.z = Math.PI / 2;
-    topHandle.position.y = 3.53;
-    handle.add(topHandle);
+        return rod;
+    };
 
-    [-0.68, 0.68].forEach((x) => {
-        const corner = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), handleMaterial);
-        corner.position.set(x, 3.53, 0);
-        handle.add(corner);
+    [-1, 1].forEach((side) => {
+        const outerX = side * 1.18;
+        const innerX = side * 0.66;
+
+        handle.add(createRod([outerX, -0.36, 0], [outerX, 2.2, 0]));
+        handle.add(createRod([outerX, 2.2, 0], [innerX, 2.86, 0]));
+        handle.add(createRod([innerX, 2.86, 0], [innerX, 3.34, 0]));
+
+        [-0.05, 0.72, 1.46].forEach((y) => {
+            const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.13, 20), goldMaterial);
+            clamp.position.set(outerX, y, 0);
+            handle.add(clamp);
+        });
+
+        const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), metalMaterial);
+        shoulderJoint.position.set(outerX, 2.2, 0);
+        handle.add(shoulderJoint);
     });
+
+    handle.add(createRod([-0.66, 3.34, 0], [0.66, 3.34, 0], 0.04));
+
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 1.16, 28), goldMaterial);
+    grip.rotation.z = Math.PI / 2;
+    grip.position.y = 3.38;
+    handle.add(grip);
+
+    [-0.42, -0.14, 0.14, 0.42].forEach((x) => {
+        const scallop = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 14), goldMaterial);
+        scallop.scale.y = 0.72;
+        scallop.position.set(x, 3.31, 0);
+        handle.add(scallop);
+    });
+
     group.add(handle);
 
     const shadow = new THREE.Mesh(
@@ -461,12 +507,14 @@ function initTiffin3D() {
         group.rotation.x += (targetTilt - group.rotation.x) * 0.08;
 
         tiers.forEach((tier, index) => {
-            tier.position.y = tier.userData.baseY + (openFactor * index * 0.16);
-            tier.rotation.y = openFactor * index * 0.18;
+            const dropOrder = tiers.length - index - 1;
+
+            tier.position.y = tier.userData.baseY - (openFactor * dropOrder * 0.18);
+            tier.rotation.y = openFactor * (index - 1) * 0.14;
         });
 
-        lid.position.y = lid.userData.baseY + (openFactor * 0.5);
-        lid.rotation.z = openFactor * 0.12;
+        lid.position.y = lid.userData.baseY + (openFactor * 0.1);
+        lid.rotation.z = openFactor * 0.03;
         shadow.scale.setScalar(1 + openFactor * 0.12);
 
         renderer.render(scene, camera);
