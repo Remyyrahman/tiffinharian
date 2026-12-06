@@ -96,7 +96,7 @@ buttons.forEach(button=>button.addEventListener('click',()=>{
 const toast=document.getElementById('toast');
 function showToast(){toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2400)}
 document.querySelectorAll('.demo-action,#orderBtn').forEach(button=>button.addEventListener('click',showToast));
-document.getElementById('backBtn').addEventListener('click',()=>{window.location.href='https://htmlpreview.github.io/?https://raw.githubusercontent.com/Remyyrahman/tiffinharian/demo-static/index.html'});
+document.getElementById('backBtn').addEventListener('click',()=>{window.location.href='https://htmlpreview.github.io/?'+new URL('index.html',document.baseURI).href});
 </script>
 </body>
 </html>
