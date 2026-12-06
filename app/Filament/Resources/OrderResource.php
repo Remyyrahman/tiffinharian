@@ -181,7 +181,9 @@ class OrderResource extends Resource
             return null;
         }
 
-        if (str_starts_with($digits, '0')) {
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '0')) {
             $digits = '60'.substr($digits, 1);
         }
 

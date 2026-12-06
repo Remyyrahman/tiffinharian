@@ -74,8 +74,18 @@ class AdminExperienceTest extends TestCase
             'payment_status' => 'unpaid',
         ]);
 
+        $internationalOrder = $order->replicate();
+        $internationalOrder->order_number = 'TH-ACTION-002';
+        $internationalOrder->phone = '006512345678';
+        $internationalOrder->save();
+
+        $expectedWhatsAppUrl = 'https://wa.me/6512345678?text='.rawurlencode(
+            "Hai {$internationalOrder->customer_name}, ini Tiffin Harian berkenaan order {$internationalOrder->order_number}."
+        );
+
         Livewire::actingAs($user)
             ->test(ListOrders::class)
+            ->assertTableActionHasUrl('whatsapp', $expectedWhatsAppUrl, $internationalOrder)
             ->callTableAction('confirm', $order)
             ->callTableAction('markPaid', $order->refresh());
 
