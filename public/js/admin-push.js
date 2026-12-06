@@ -59,6 +59,15 @@ const initialisePushSetup = () => {
         }
     };
 
+    const withTimeout = (promise, message) => {
+        let timeoutId;
+        const timeout = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => reject(new Error(message)), 5000);
+        });
+
+        return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+    };
+
     const initialise = async () => {
         if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
             setStatus('Browser ini tidak menyokong Web Push. Pada iOS, gunakan iOS 16.4+ dan install PWA ke Home Screen dahulu.', true);
@@ -71,8 +80,15 @@ const initialisePushSetup = () => {
             return;
         }
 
-        const registration = await navigator.serviceWorker.register('/sw.js');
-        const subscription = await registration.pushManager.getSubscription();
+        const registration = await withTimeout(
+            navigator.serviceWorker.register('/sw.js'),
+            'Service worker tidak dapat dipasang pada browser ini.'
+        );
+        await withTimeout(navigator.serviceWorker.ready, 'Service worker push notification tidak aktif.');
+        const subscription = await withTimeout(
+            registration.pushManager.getSubscription(),
+            'Browser tidak dapat membaca subscription push notification.'
+        );
 
         if (subscription) {
             try {
