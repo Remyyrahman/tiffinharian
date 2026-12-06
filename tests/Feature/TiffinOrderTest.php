@@ -51,6 +51,27 @@ class TiffinOrderTest extends TestCase
         ]);
     }
 
+    public function test_public_order_submissions_are_rate_limited(): void
+    {
+        [$package, $zone] = $this->createPackageAndZone();
+        $payload = [
+            'customer_name' => 'Rate Limit Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => now()->next(Carbon::MONDAY)->toDateString(),
+            'address' => 'Bandar Melaka',
+        ];
+
+        foreach (range(1, 3) as $attempt) {
+            $this->post(route('orders.store'), $payload)->assertRedirect();
+        }
+
+        $this->post(route('orders.store'), $payload)->assertStatus(429);
+        $this->assertDatabaseCount('orders', 3);
+    }
+
     public function test_configured_whatsapp_api_notifies_admin_after_order_is_saved(): void
     {
         config()->set('services.whatsapp.token', 'test-token');
