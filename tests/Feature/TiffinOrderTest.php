@@ -108,6 +108,27 @@ class TiffinOrderTest extends TestCase
         });
     }
 
+    public function test_database_queue_connection_can_queue_whatsapp_notification(): void
+    {
+        config()->set('queue.default', 'database');
+
+        [$package, $zone] = $this->createPackageAndZone();
+
+        $response = $this->post(route('orders.store'), [
+            'customer_name' => 'Database Queue Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => now()->next(Carbon::MONDAY)->toDateString(),
+            'address' => 'Bandar Melaka',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('orders', ['customer_name' => 'Database Queue Customer']);
+        $this->assertDatabaseCount('jobs', 1);
+    }
+
     public function test_whatsapp_api_failure_does_not_block_customer_order(): void
     {
         config()->set('services.whatsapp.token', 'test-token');
