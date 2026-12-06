@@ -1,0 +1,33 @@
+# https://docs.devin.ai/onboard-devin/environment-yaml
+# Commands run from the repo root.
+initialize:
+  - uses: github.com/shivammathur/setup-php@v2
+    with:
+      php-version: "8.3"
+      extensions: mbstring, xml, curl, zip, mysql, sqlite3, gd, intl
+  - run: sudo apt-get update -qq
+  - run: sudo apt-get install -y -qq composer mariadb-client
+maintenance: |
+  composer install --no-interaction
+knowledge:
+  - name: setup
+    contents: |
+      set -e
+      [ -f .env ] || cp .env.example .env
+      grep -q '^APP_KEY=base64:' .env || php artisan key:generate
+      docker compose up -d mariadb
+      until docker compose exec -T mariadb mariadb-admin ping -uroot -proot --silent >/dev/null 2>&1; do sleep 2; done
+      php artisan migrate
+      package_count=$(docker compose exec -T mariadb mariadb -uroot -proot tiffinharian -Nse 'SELECT COUNT(*) FROM packages')
+      if [ "$package_count" = "0" ]; then php artisan db:seed; fi
+  - name: test
+    contents: |
+      php artisan test
+  - name: startup
+    contents: |
+      php artisan serve --host=0.0.0.0 --port=8000
+      # Customer site: http://localhost:8000; admin: http://localhost:8000/admin
+      # Seeded admin: admin@tiffinharian.test / password
+  - name: lint
+    contents: |
+      vendor/bin/pint --dirty
