@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Harian Admin — Demo</title>
+<style>
+:root{--cream:#fff4e0;--paper:#fffaf0;--sambal:#e4572e;--sambal-dark:#a83216;--kunyit:#f7b731;--pandan:#5ba55b;--coklat:#3e2512;--muted:#856b57;--line:#eadbc5;--blue:#386fa4}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:var(--coklat)}a{color:inherit}.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}.sidebar{background:linear-gradient(180deg,#3e2512,#5b351e);color:#fff8ea;padding:22px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.brand img{width:48px;height:48px;border-radius:50%;background:#fff;padding:3px}.brand strong{display:block;font-size:17px}.brand small{color:#f7d8ad}.nav{display:grid;gap:8px}.nav button{border:0;border-radius:14px;background:transparent;color:#ffe9c7;text-align:left;padding:12px 14px;font-weight:750;cursor:pointer}.nav button.active,.nav button:hover{background:rgba(255,244,224,.14);color:white}.demo-note{margin-top:28px;padding:14px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.08);font-size:13px;line-height:1.5;color:#ffe9c7}.main{padding:26px;min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}.title h1{font-family:Georgia,serif;font-size:34px;margin:0}.title p{margin:6px 0 0;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:800;text-decoration:none;cursor:pointer}.btn.primary{background:var(--sambal);color:white}.btn.secondary{background:white;color:var(--coklat);border:1px solid var(--line)}.btn.primary:hover{background:var(--sambal-dark)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.card,.panel{background:rgba(255,250,240,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 38px rgba(62,37,18,.08)}.card{padding:18px}.card span{font-size:13px;font-weight:750;color:var(--muted)}.card strong{display:block;font-size:31px;margin-top:7px}.card small{color:var(--pandan);font-weight:800}.panel{padding:20px;margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-family:Georgia,serif;margin:0;font-size:24px}.panel-head p{margin:4px 0 0;color:var(--muted);font-size:14px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left}th,td{padding:13px 10px;border-bottom:1px solid var(--line)}td{font-size:14px}.pill{display:inline-flex;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:850}.pill.new{background:#ffdfd3;color:#9d3217}.pill.paid{background:#dff2df;color:#266b2d}.pill.route{background:#deebff;color:#265d96}.grid-2{display:grid;grid-template-columns:1.35fr .85fr;gap:18px}.route-map{position:relative;height:360px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#dcecda,#f8e9c5);border:1px solid var(--line)}.road{position:absolute;background:rgba(255,255,255,.65);border-radius:999px}.road.one{width:140%;height:34px;left:-20%;top:110px;transform:rotate(-9deg)}.road.two{width:32px;height:130%;left:55%;top:-15%;transform:rotate(13deg)}.pin{position:absolute;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--sambal);border:3px solid white;box-shadow:0 8px 18px rgba(0,0,0,.22);display:grid;place-items:center}.pin b{transform:rotate(45deg);color:white;font-size:12px}.pin.p1{left:16%;top:38%}.pin.p2{left:43%;top:22%;background:var(--kunyit)}.pin.p3{left:68%;top:52%;background:var(--pandan)}.pin.p4{left:78%;top:28%;background:var(--blue)}.stop-list{display:grid;gap:10px;margin-top:14px}.stop{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:white;border:1px solid var(--line)}.stop i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sambal);color:white;font-style:normal;font-weight:900}.stop strong{display:block}.stop small{color:var(--muted)}.push-box{display:grid;gap:12px}.push-card{border-radius:16px;padding:15px;background:#fff;border:1px solid var(--line)}.push-card strong{display:block;margin-bottom:4px}.push-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}.switch{display:inline-flex;width:52px;height:29px;background:var(--pandan);border-radius:999px;padding:3px;margin-top:10px}.switch:after{content:"";width:23px;height:23px;background:white;border-radius:50%;margin-left:auto;box-shadow:0 2px 5px rgba(0,0,0,.2)}.toast{position:fixed;right:22px;bottom:22px;background:#3e2512;color:white;padding:13px 16px;border-radius:14px;box-shadow:0 14px 32px rgba(0,0,0,.22);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:none}.section{display:none}.section.active{display:block}@media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.nav{grid-template-columns:repeat(2,1fr)}.main{padding:18px}.cards,.grid-2{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.title h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><img src="https://cdn.jsdelivr.net/gh/Remyyrahman/tiffinharian@demo-static/images/tiffin-harian-logo.png" alt="Logo Tiffin Harian"><div><strong>Tiffin Harian</strong><small>Operations Admin</small></div></div>
+  <nav class="nav" aria-label="Admin demo navigation">
+    <button class="active" data-section="dashboard">Dashboard</button>
+    <button data-section="orders">Orders</button>
+    <button data-section="route">Route planner</button>
+    <button data-section="push">Push notifications</button>
+  </nav>
+  <div class="demo-note"><strong>Demo visual sahaja.</strong><br>Data di sini contoh static. Sistem sebenar menggunakan Laravel + Filament dan database.</div>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <div class="title"><h1>Selamat pagi, Jaja</h1><p>Isnin, 8 Disember • Melaka • Ringkasan operasi harian</p></div>
+    <div class="actions"><button class="btn secondary" id="backBtn">← Landing page</button><button class="btn primary" id="orderBtn">Order baharu</button></div>
+  </div>
+
+  <section class="section active" id="dashboard">
+    <div class="cards">
+      <div class="card"><span>Order hari ini</span><strong>18</strong><small>+4 berbanding semalam</small></div>
+      <div class="card"><span>Menunggu payment</span><strong>5</strong><small>RM 462 belum selesai</small></div>
+      <div class="card"><span>Tiffin keluar</span><strong>42</strong><small>6 perlu pulang hari ini</small></div>
+      <div class="card"><span>Delivery stops</span><strong>13</strong><small>Lunch shift bermula 11:00</small></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Order terkini</h2><p>Contoh paparan dashboard admin sebenar.</p></div><button class="btn secondary demo-action">Export</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Pelanggan</th><th>Pakej</th><th>Zon</th><th>Shift</th><th>Status</th></tr></thead><tbody>
+      <tr><td>TH-1024</td><td>Aina Rahman</td><td>Lunch + Dinner</td><td>Bukit Beruang</td><td>Lunch</td><td><span class="pill new">Baru</span></td></tr>
+      <tr><td>TH-1023</td><td>Farid Hasan</td><td>Lunch Sahaja</td><td>Ayer Keroh</td><td>Lunch</td><td><span class="pill paid">Paid</span></td></tr>
+      <tr><td>TH-1022</td><td>Mira Lim</td><td>Family Pack</td><td>Batu Berendam</td><td>Dinner</td><td><span class="pill route">Dalam route</span></td></tr>
+      <tr><td>TH-1021</td><td>Hakim Yusof</td><td>Lunch Sahaja</td><td>Malim</td><td>Lunch</td><td><span class="pill paid">Paid</span></td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <section class="section" id="orders">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Manage orders</h2><p>Admin boleh semak payment, shift, alamat dan status delivery.</p></div><button class="btn primary demo-action">Tambah order</button></div>
+      <div class="table-wrap"><table><thead><tr><th>No.</th><th>Pelanggan</th><th>Telefon</th><th>GPS</th><th>Total</th><th>Tindakan</th></tr></thead><tbody>
+      <tr><td>TH-1024</td><td>Aina Rahman</td><td>012-441 8890</td><td>2.2415, 102.2789</td><td>RM 135</td><td><button class="btn secondary demo-action">Kemas kini</button></td></tr>
+      <tr><td>TH-1023</td><td>Farid Hasan</td><td>013-778 1123</td><td>2.2664, 102.2896</td><td>RM 96</td><td><button class="btn secondary demo-action">Kemas kini</button></td></tr>
+      <tr><td>TH-1022</td><td>Mira Lim</td><td>016-908 3321</td><td>2.2511, 102.2461</td><td>RM 210</td><td><button class="btn secondary demo-action">Kemas kini</button></td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <section class="section" id="route">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Route planner</h2><p>Susunan hentian ikut lokasi terdekat untuk lunch shift.</p></div><button class="btn primary demo-action">Buka Google Maps</button></div>
+        <div class="route-map"><div class="road one"></div><div class="road two"></div><div class="pin p1"><b>1</b></div><div class="pin p2"><b>2</b></div><div class="pin p3"><b>3</b></div><div class="pin p4"><b>4</b></div></div>
+      </div>
+      <div class="panel">
+        <h2>Susunan delivery</h2>
+        <div class="stop-list">
+          <div class="stop"><i>1</i><div><strong>Bukit Beruang</strong><small>4 order • 2.2415, 102.2789</small></div></div>
+          <div class="stop"><i>2</i><div><strong>Ayer Keroh</strong><small>3 order • 2.2664, 102.2896</small></div></div>
+          <div class="stop"><i>3</i><div><strong>Batu Berendam</strong><small>5 order • 2.2511, 102.2461</small></div></div>
+          <div class="stop"><i>4</i><div><strong>Malim</strong><small>2 order • 2.2408, 102.2325</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="push">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Admin push notifications</h2><p>Demo bahagian untuk enable notification pada telefon admin.</p></div><button class="btn primary demo-action">Hantar test</button></div>
+      <div class="push-box">
+        <div class="push-card"><strong>Peranti ini</strong><p>iPhone Safari • status contoh: subscribed</p><span class="switch" aria-hidden="true"></span></div>
+        <div class="push-card"><strong>Cara iOS</strong><p>Buka dalam Safari → Share → Add to Home Screen → buka aplikasi Tiffin Admin → Enable push notifications → Allow.</p></div>
+        <div class="push-card"><strong>Order notification</strong><p>Apabila customer submit order, admin menerima notifikasi browser walaupun sedang tidak membuka dashboard.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast">Demo visual sahaja — sistem sebenar akan simpan data dalam database.</div>
+<script>
+const buttons=document.querySelectorAll('[data-section]');
+buttons.forEach(button=>button.addEventListener('click',()=>{
+  buttons.forEach(item=>item.classList.toggle('active',item===button));
+  document.querySelectorAll('.section').forEach(section=>section.classList.toggle('active',section.id===button.dataset.section));
+}));
+const toast=document.getElementById('toast');
+function showToast(){toast.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove('show'),2400)}
+document.querySelectorAll('.demo-action,#orderBtn').forEach(button=>button.addEventListener('click',showToast));
+document.getElementById('backBtn').addEventListener('click',()=>{window.location.href='https://htmlpreview.github.io/?https://raw.githubusercontent.com/Remyyrahman/tiffinharian/demo-static/index.html'});
+</script>
+</body>
+</html>
