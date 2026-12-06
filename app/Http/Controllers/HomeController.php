@@ -11,7 +11,9 @@ use App\Models\TiffinContainer;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Throwable;
 
 class HomeController extends Controller
 {
@@ -90,7 +92,14 @@ class HomeController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        SendWhatsAppAdminNotification::dispatch($order);
+        try {
+            SendWhatsAppAdminNotification::dispatch($order);
+        } catch (Throwable $exception) {
+            Log::warning('WhatsApp admin notification could not be queued.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+        }
 
         $locationLine = 'Lokasi: '.$order->address;
         if ($order->latitude && $order->longitude) {

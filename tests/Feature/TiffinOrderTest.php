@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\DeliveryRoutePlanner;
+use App\Jobs\SendWhatsAppAdminNotification;
 use App\Models\DeliveryZone;
 use App\Models\MenuDay;
 use App\Models\Order;
 use App\Models\Package;
+use App\Services\WhatsAppAdminNotifier;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -153,6 +155,24 @@ class TiffinOrderTest extends TestCase
 
         $response->assertRedirect();
         $this->assertDatabaseHas('orders', ['customer_name' => 'Failure Customer']);
+    }
+
+    public function test_failed_whatsapp_notification_job_throws_for_queue_retry(): void
+    {
+        config()->set('services.whatsapp.token', 'test-token');
+        config()->set('services.whatsapp.phone_number_id', '123456789');
+        config()->set('services.whatsapp.admin_number', '60107126726');
+
+        Http::fake([
+            'graph.facebook.com/*' => Http::response(['error' => 'temporary'], 500),
+        ]);
+
+        [$package, $zone] = $this->createPackageAndZone();
+        $order = $this->createOrderAt($package, $zone, now()->next(Carbon::MONDAY), 'Retry', 2.1883, 102.2529);
+
+        $this->expectException(\RuntimeException::class);
+
+        (new SendWhatsAppAdminNotification($order))->handle(app(WhatsAppAdminNotifier::class));
     }
 
     public function test_customer_can_store_gps_coordinates_with_order(): void

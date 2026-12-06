@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use RuntimeException;
 
 class SendWhatsAppAdminNotification implements ShouldQueue
 {
@@ -25,6 +26,12 @@ class SendWhatsAppAdminNotification implements ShouldQueue
 
     public function handle(WhatsAppAdminNotifier $whatsAppAdminNotifier): void
     {
-        $whatsAppAdminNotifier->sendOrderNotification($this->order);
+        if (! $whatsAppAdminNotifier->isConfigured()) {
+            return;
+        }
+
+        if (! $whatsAppAdminNotifier->sendOrderNotification($this->order)) {
+            throw new RuntimeException('WhatsApp admin notification failed.');
+        }
     }
 }

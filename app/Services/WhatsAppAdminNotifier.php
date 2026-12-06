@@ -9,13 +9,22 @@ use Throwable;
 
 class WhatsAppAdminNotifier
 {
+    public function isConfigured(): bool
+    {
+        return (bool) (
+            config('services.whatsapp.token')
+            && config('services.whatsapp.phone_number_id')
+            && preg_replace('/\D+/', '', (string) config('services.whatsapp.admin_number'))
+        );
+    }
+
     public function sendOrderNotification(Order $order): bool
     {
         $token = config('services.whatsapp.token');
         $phoneNumberId = config('services.whatsapp.phone_number_id');
         $adminNumber = preg_replace('/\D+/', '', (string) config('services.whatsapp.admin_number'));
 
-        if (! $token || ! $phoneNumberId || ! $adminNumber) {
+        if (! $this->isConfigured()) {
             return false;
         }
 
