@@ -47,15 +47,5 @@ self.addEventListener('notificationclick', (event) => {
 
     const targetUrl = new URL(event.notification.data?.url || '/admin/orders', self.location.origin).href;
 
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            for (const client of clientList) {
-                if (client.url.includes('/admin') && 'focus' in client) {
-                    return client.navigate(targetUrl).then(() => client.focus());
-                }
-            }
-
-            return clients.openWindow(targetUrl);
-        })
-    );
+    event.waitUntil(clients.openWindow(targetUrl));
 });
