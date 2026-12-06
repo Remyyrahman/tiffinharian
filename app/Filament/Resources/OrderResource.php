@@ -6,8 +6,10 @@ use App\Filament\Resources\OrderResource\Pages;
 use App\Models\Order;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Enums\ActionsPosition;
 use Filament\Tables\Table;
 
 class OrderResource extends Resource
@@ -17,6 +19,8 @@ class OrderResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
 
     protected static ?string $navigationGroup = 'Sales';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
@@ -90,7 +94,61 @@ class OrderResource extends Resource
                 Tables\Columns\IconColumn::make('latitude')->label('GPS')->boolean(fn ($state) => filled($state)),
             ])
             ->defaultSort('created_at', 'desc')
+            ->filters([
+                Tables\Filters\SelectFilter::make('status')->options([
+                    'pending' => 'Pending',
+                    'confirmed' => 'Confirmed',
+                    'active' => 'Active',
+                    'completed' => 'Completed',
+                    'cancelled' => 'Cancelled',
+                ]),
+                Tables\Filters\SelectFilter::make('payment_status')->options([
+                    'unpaid' => 'Unpaid',
+                    'partially_paid' => 'Partially paid',
+                    'paid' => 'Paid',
+                    'refunded' => 'Refunded',
+                ]),
+                Tables\Filters\SelectFilter::make('meal_shift')->options([
+                    'lunch' => 'Lunch',
+                    'dinner' => 'Dinner',
+                ]),
+            ])
             ->actions([
+                Tables\Actions\Action::make('confirm')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn (Order $record) => $record->status === 'pending')
+                    ->action(function (Order $record): void {
+                        $record->update(['status' => 'confirmed']);
+
+                        Notification::make()
+                            ->title('Order confirmed')
+                            ->body($record->order_number.' sedia untuk disusun dalam route delivery.')
+                            ->success()
+                            ->send();
+                    }),
+                Tables\Actions\Action::make('markPaid')
+                    ->label('Paid')
+                    ->icon('heroicon-o-banknotes')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn (Order $record) => $record->payment_status !== 'paid')
+                    ->action(function (Order $record): void {
+                        $record->update(['payment_status' => 'paid']);
+
+                        Notification::make()
+                            ->title('Payment marked as paid')
+                            ->body($record->order_number.' telah ditandakan sebagai paid.')
+                            ->success()
+                            ->send();
+                    }),
+                Tables\Actions\Action::make('whatsapp')
+                    ->icon('heroicon-o-chat-bubble-left-right')
+                    ->color('success')
+                    ->url(fn (Order $record) => self::whatsAppUrl($record))
+                    ->visible(fn (Order $record) => self::whatsAppUrl($record) !== null)
+                    ->openUrlInNewTab(),
                 Tables\Actions\Action::make('map')
                     ->icon('heroicon-o-map-pin')
                     ->url(fn (Order $record) => $record->latitude && $record->longitude
@@ -100,6 +158,7 @@ class OrderResource extends Resource
                     ->openUrlInNewTab(),
                 Tables\Actions\EditAction::make(),
             ])
+            ->actionsPosition(ActionsPosition::BeforeColumns)
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([Tables\Actions\DeleteBulkAction::make()]),
             ]);
@@ -112,5 +171,24 @@ class OrderResource extends Resource
             'create' => Pages\CreateOrder::route('/create'),
             'edit' => Pages\EditOrder::route('/{record}/edit'),
         ];
+    }
+
+    private static function whatsAppUrl(Order $order): ?string
+    {
+        $digits = preg_replace('/\\D+/', '', $order->phone ?? '');
+
+        if ($digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '0')) {
+            $digits = '60'.substr($digits, 1);
+        }
+
+        $message = "Hai {$order->customer_name}, ini Tiffin Harian berkenaan order {$order->order_number}.";
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
     }
 }

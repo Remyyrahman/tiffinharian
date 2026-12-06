@@ -39,7 +39,7 @@
                     </label>
                 </div>
 
-                <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-gray-950 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-gray-950">
+                <button type="submit" class="tiffin-primary-button inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white">
                     Kemas kini laluan
                 </button>
 
@@ -48,7 +48,7 @@
                 </div>
 
                 @foreach($routeUrls as $routeLink)
-                    <a href="{{ $routeLink['url'] }}" target="_blank" class="fi-btn fi-btn-color-primary inline-flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">
+                    <a href="{{ $routeLink['url'] }}" target="_blank" class="tiffin-primary-button inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white">
                         {{ $routeLink['label'] }}
                     </a>
                 @endforeach

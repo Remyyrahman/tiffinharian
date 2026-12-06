@@ -13,6 +13,8 @@ class DeliveryRoutePlanner extends Page
 
     protected static ?string $navigationGroup = 'Operations';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $navigationLabel = 'Route planner';
 
     protected static ?string $title = 'Delivery route planner';
@@ -29,7 +31,7 @@ class DeliveryRoutePlanner extends Page
 
     public function mount(): void
     {
-        $this->date = request()->query('date', now()->toDateString());
+        $this->date = request()->query('date', $this->nextServiceDate());
         $this->mealShift = request()->query('meal_shift', 'lunch');
         $this->originLatitude = request()->query('origin_latitude', '2.1896000');
         $this->originLongitude = request()->query('origin_longitude', '102.2501000');
@@ -145,6 +147,23 @@ class DeliveryRoutePlanner extends Page
     public function googleMapsRouteUrl(): ?string
     {
         return $this->googleMapsRouteUrls()[0]['url'] ?? null;
+    }
+
+    private function nextServiceDate(): string
+    {
+        $date = now()->startOfDay();
+
+        for ($day = 0; $day < 30; $day++) {
+            $isClosed = MenuDay::whereDate('service_date', $date)->where('is_closed', true)->exists();
+
+            if (! $date->isWeekend() && ! $isClosed) {
+                return $date->toDateString();
+            }
+
+            $date->addDay();
+        }
+
+        return $date->toDateString();
     }
 
     private function distanceKilometers(float $fromLatitude, float $fromLongitude, float $toLatitude, float $toLongitude): float

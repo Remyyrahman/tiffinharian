@@ -13,6 +13,8 @@ class PushNotifications extends Page
 
     protected static ?string $navigationGroup = 'Operations';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $navigationLabel = 'Push notifications';
 
     protected static ?string $title = 'Admin push notifications';
