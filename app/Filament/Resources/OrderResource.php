@@ -39,6 +39,8 @@ class OrderResource extends Resource
                     Forms\Components\TextInput::make('customer_name')->required()->maxLength(255),
                     Forms\Components\TextInput::make('phone')->tel()->required()->maxLength(255),
                     Forms\Components\TextInput::make('google_maps_url')->url()->maxLength(255),
+                    Forms\Components\TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90)->requiredWith('longitude'),
+                    Forms\Components\TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180)->requiredWith('latitude'),
                     Forms\Components\Textarea::make('address')->required()->columnSpanFull(),
                 ]),
             Forms\Components\Section::make('Subscription')
@@ -85,9 +87,19 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('payment_status')->badge()->colors([
                     'danger' => 'unpaid', 'warning' => 'partially_paid', 'success' => 'paid', 'gray' => 'refunded',
                 ]),
+                Tables\Columns\IconColumn::make('latitude')->label('GPS')->boolean(fn ($state) => filled($state)),
             ])
             ->defaultSort('created_at', 'desc')
-            ->actions([Tables\Actions\EditAction::make()])
+            ->actions([
+                Tables\Actions\Action::make('map')
+                    ->icon('heroicon-o-map-pin')
+                    ->url(fn (Order $record) => $record->latitude && $record->longitude
+                        ? 'https://www.google.com/maps?q='.$record->latitude.','.$record->longitude
+                        : $record->google_maps_url)
+                    ->visible(fn (Order $record) => filled($record->google_maps_url) || ($record->latitude && $record->longitude))
+                    ->openUrlInNewTab(),
+                Tables\Actions\EditAction::make(),
+            ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([Tables\Actions\DeleteBulkAction::make()]),
             ]);

@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tiffin Harian — Makanan rumah dihantar di Melaka</title>
     <meta name="description" content="Pakej makan tengah hari dan malam Isnin hingga Jumaat, dihantar terus ke lokasi anda di Melaka.">
+    <link rel="icon" type="image/png" href="/images/tiffin-harian-logo.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/css/tiffin.css">
 </head>
 <body>
     <header class="site-header">
         <div class="container nav">
-            <a class="brand" href="#top" aria-label="Tiffin Harian">
-                <span class="brand-mark">TH</span>
-                <span>Tiffin Harian<small>Melaka</small></span>
+            <a class="brand" href="#top" aria-label="Tiffin Harian Melaka">
+                <img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Tiffin Harian">
             </a>
             <nav class="nav-links" aria-label="Navigasi utama">
                 <a href="#pakej">Pakej</a>
@@ -47,15 +48,8 @@
                     <div class="photo-card photo-main">
                         <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=82" alt="Hidangan nasi dan lauk di atas meja">
                     </div>
-                    <div class="photo-card photo-small">
-                        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=520&q=82" alt="Hidangan sayur segar">
-                    </div>
-                    <div class="tiffin-illustration" aria-hidden="true">
-                        <div class="tiffin-handle"></div>
-                        <div class="tiffin-knob"></div>
-                        <div class="tiffin-tier tier-1"></div>
-                        <div class="tiffin-tier tier-2"></div>
-                        <div class="tiffin-tier tier-3"></div>
+                    <div class="tiffin-3d-card">
+                        <div class="tiffin-3d-stage" id="tiffin3d" role="img" aria-label="Model 3D mangkuk tingkat Tiffin Harian. Seret untuk pusing atau tekan untuk buka tingkat."></div>
                     </div>
                     <div class="delivery-chip">
                         <strong>2 slot</strong>
@@ -116,7 +110,7 @@
                 </div>
                 <div class="process-grid">
                     <article class="process-card"><h3>Pilih pakej</h3><p>Pilih pakej dan slot masa lunch atau dinner yang sesuai dengan rutin anda.</p></article>
-                    <article class="process-card"><h3>Kongsi lokasi</h3><p>Berikan alamat atau link Google Maps supaya admin boleh tentukan zon delivery.</p></article>
+                    <article class="process-card"><h3>Pin lokasi</h3><p>Guna GPS atau drag pin pada peta supaya admin boleh susun laluan delivery dengan lebih tepat.</p></article>
                     <article class="process-card"><h3>Order direkod</h3><p>Sistem cipta nombor order dan anggaran jumlah sebelum anda confirm melalui WhatsApp.</p></article>
                     <article class="process-card"><h3>Tiffin dihantar</h3><p>Runner menghantar tiffin dan mengambil bekas kosong pada penghantaran seterusnya.</p></article>
                 </div>
@@ -204,7 +198,7 @@
                         <div class="hour-row"><span>Hari</span><b>Isnin - Jumaat</b></div>
                     </div>
                 </div>
-                <form class="order-form" method="POST" action="{{ route('orders.store') }}">
+                <form class="order-form" method="POST" action="orders">
                     @csrf
                     <div class="form-grid">
                         <div class="field">
@@ -257,6 +251,18 @@
                             @error('address')<span class="error-text">{{ $message }}</span>@enderror
                         </div>
                         <div class="field full">
+                            <label>Lokasi GPS untuk delivery</label>
+                            <div class="location-toolbar">
+                                <button class="btn btn-secondary btn-small" type="button" id="useLocation">Guna lokasi saya</button>
+                                <span class="form-help" id="locationStatus">Tekan butang GPS atau drag pin pada peta.</span>
+                            </div>
+                            <div class="location-map" id="locationMap" aria-label="Peta lokasi penghantaran"></div>
+                            <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude') }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude') }}">
+                            @error('latitude')<span class="error-text">{{ $message }}</span>@enderror
+                            @error('longitude')<span class="error-text">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field full">
                             <label for="google_maps_url">Link Google Maps (optional)</label>
                             <input id="google_maps_url" name="google_maps_url" value="{{ old('google_maps_url') }}" placeholder="https://maps.google.com/...">
                             @error('google_maps_url')<span class="error-text">{{ $message }}</span>@enderror
@@ -284,7 +290,7 @@
     <footer class="footer">
         <div class="container footer-grid">
             <div>
-                <a class="brand" href="#top"><span class="brand-mark">TH</span><span>Tiffin Harian<small>Selamat menjamu selera</small></span></a>
+                <a class="brand" href="#top" aria-label="Tiffin Harian"><img class="brand-logo" src="/images/tiffin-harian-logo.png" alt="Tiffin Harian"></a>
                 <p>WhatsApp <a href="https://wa.me/60107126726">010-7126726</a> — Jaja</p>
             </div>
             <div>
@@ -293,6 +299,8 @@
             </div>
         </div>
     </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js" defer></script>
     <script src="/js/tiffin.js" defer></script>
 </body>
 </html>

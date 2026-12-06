@@ -97,6 +97,8 @@ class DatabaseSeeder extends Seeder
                 'customer_name' => 'Aina Rahman',
                 'phone' => '0123456789',
                 'address' => 'Bukit Baru, Melaka',
+                'latitude' => 2.2447000,
+                'longitude' => 102.2780000,
                 'meal_shift' => 'lunch',
                 'start_date' => '2026-12-07',
                 'end_date' => '2026-12-11',
@@ -106,6 +108,28 @@ class DatabaseSeeder extends Seeder
                 'status' => 'confirmed',
                 'payment_status' => 'paid',
                 'notes' => 'Data contoh untuk demo operasi.',
+            ]
+        );
+
+        Order::updateOrCreate(
+            ['order_number' => 'TH-DEMO-002'],
+            [
+                'package_id' => $package->id,
+                'delivery_zone_id' => $zone->id,
+                'customer_name' => 'Farid Osman',
+                'phone' => '0134567890',
+                'address' => 'Melaka Raya, Melaka',
+                'latitude' => 2.1883000,
+                'longitude' => 102.2529000,
+                'meal_shift' => 'lunch',
+                'start_date' => '2026-12-07',
+                'end_date' => '2026-12-11',
+                'subtotal_cents' => 6500,
+                'delivery_fee_cents' => 2500,
+                'total_cents' => 9000,
+                'status' => 'confirmed',
+                'payment_status' => 'paid',
+                'notes' => 'Data contoh kedua untuk perancangan laluan.',
             ]
         );
 

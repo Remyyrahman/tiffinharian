@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendWebPushOrderNotification;
+use App\Jobs\SendWhatsAppAdminNotification;
 use App\Models\DeliveryZone;
 use App\Models\MenuDay;
 use App\Models\Order;
@@ -10,7 +12,9 @@ use App\Models\TiffinContainer;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Throwable;
 
 class HomeController extends Controller
 {
@@ -38,28 +42,28 @@ class HomeController extends Controller
                 'date',
                 'after_or_equal:today',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    if (Carbon::parse($value)->isWeekend()) {
+                    $date = Carbon::parse($value);
+
+                    if ($date->isWeekend()) {
                         $fail('Tarikh mula mestilah hari bekerja, Isnin hingga Jumaat.');
+                    }
+
+                    if (MenuDay::whereDate('service_date', $date)->where('is_closed', true)->exists()) {
+                        $fail('Tiffin Harian tutup pada tarikh mula ini.');
                     }
                 },
             ],
             'address' => ['required', 'string', 'max:1000'],
             'google_maps_url' => ['nullable', 'url', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $package = Package::findOrFail($data['package_id']);
         $zone = DeliveryZone::findOrFail($data['delivery_zone_id']);
         $startDate = Carbon::parse($data['start_date']);
-        $endDate = $startDate->copy();
-        $serviceDays = 1;
-
-        while ($serviceDays < 5) {
-            $endDate->addDay();
-            if (! $endDate->isWeekend()) {
-                $serviceDays++;
-            }
-        }
+        $endDate = Order::serviceEndDate($startDate);
 
         $subtotal = $package->price_cents;
         $deliveryFee = $zone->fee_cents * 5;
@@ -76,6 +80,8 @@ class HomeController extends Controller
             'phone' => $data['phone'],
             'address' => $data['address'],
             'google_maps_url' => $data['google_maps_url'] ?? null,
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
             'meal_shift' => $data['meal_shift'],
             'start_date' => $startDate->toDateString(),
             'end_date' => $endDate->toDateString(),
@@ -87,6 +93,29 @@ class HomeController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
+        try {
+            SendWhatsAppAdminNotification::dispatch($order);
+        } catch (Throwable $exception) {
+            Log::warning('WhatsApp admin notification could not be dispatched.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        try {
+            SendWebPushOrderNotification::dispatch($order);
+        } catch (Throwable $exception) {
+            Log::warning('Web push order notification could not be dispatched.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        $locationLine = 'Lokasi: '.$order->address;
+        if ($order->latitude && $order->longitude) {
+            $locationLine .= ' (https://www.google.com/maps?q='.$order->latitude.','.$order->longitude.')';
+        }
+
         $message = implode("\n", [
             'Hai Jaja, saya nak confirm order Tiffin Harian.',
             'No order: '.$order->order_number,
@@ -94,7 +123,7 @@ class HomeController extends Controller
             'Pakej: '.$package->name,
             'Masa: '.ucfirst($order->meal_shift),
             'Mula: '.$order->start_date->format('d M Y'),
-            'Lokasi: '.$order->address,
+            $locationLine,
             'Jumlah anggaran: RM'.number_format($order->total_cents / 100, 2),
         ]);
 
