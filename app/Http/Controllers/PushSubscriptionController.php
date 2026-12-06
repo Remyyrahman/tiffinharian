@@ -8,10 +8,27 @@ use Illuminate\Http\Request;
 
 class PushSubscriptionController extends Controller
 {
+    private const ALLOWED_PUSH_HOSTS = [
+        'fcm.googleapis.com',
+        'push.services.mozilla.com',
+        'notify.windows.com',
+        'push.apple.com',
+    ];
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'endpoint' => ['required', 'url', 'starts_with:https://', 'max:512'],
+            'endpoint' => [
+                'required',
+                'url',
+                'starts_with:https://',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (! $this->isAllowedPushEndpoint($value)) {
+                        $fail('Endpoint push notification tidak disokong.');
+                    }
+                },
+            ],
             'keys' => ['required', 'array'],
             'keys.p256dh' => ['required', 'string', 'max:512'],
             'keys.auth' => ['required', 'string', 'max:512'],
@@ -44,5 +61,24 @@ class PushSubscriptionController extends Controller
             ->delete();
 
         return response()->json(['subscribed' => false]);
+    }
+
+    private function isAllowedPushEndpoint(string $endpoint): bool
+    {
+        $host = parse_url($endpoint, PHP_URL_HOST);
+
+        if (! is_string($host)) {
+            return false;
+        }
+
+        $host = strtolower(rtrim($host, '.'));
+
+        foreach (self::ALLOWED_PUSH_HOSTS as $allowedHost) {
+            if ($host === $allowedHost || str_ends_with($host, '.'.$allowedHost)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

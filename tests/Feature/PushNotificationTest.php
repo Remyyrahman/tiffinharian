@@ -25,7 +25,7 @@ class PushNotificationTest extends TestCase
         ]);
 
         $payload = [
-            'endpoint' => 'https://push.example.test/subscription/123',
+            'endpoint' => 'https://fcm.googleapis.com/fcm/send/subscription-123',
             'keys' => [
                 'p256dh' => 'public-key',
                 'auth' => 'auth-secret',
@@ -49,6 +49,27 @@ class PushNotificationTest extends TestCase
             ->deleteJson(route('push-subscriptions.destroy'), ['endpoint' => $payload['endpoint']])
             ->assertOk()
             ->assertJson(['subscribed' => false]);
+
+        $this->assertDatabaseCount('push_subscriptions', 0);
+    }
+
+    public function test_push_subscription_rejects_non_push_provider_endpoint(): void
+    {
+        $user = User::create([
+            'name' => 'Admin',
+            'email' => 'admin@tiffinharian.test',
+            'password' => 'password',
+        ]);
+
+        $this->actingAs($user)
+            ->postJson(route('push-subscriptions.store'), [
+                'endpoint' => 'https://internal.example.test/webhook',
+                'keys' => [
+                    'p256dh' => 'public-key',
+                    'auth' => 'auth-secret',
+                ],
+            ])
+            ->assertUnprocessable();
 
         $this->assertDatabaseCount('push_subscriptions', 0);
     }
