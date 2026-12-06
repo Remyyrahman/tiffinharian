@@ -45,14 +45,13 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
-    const targetUrl = event.notification.data?.url || '/admin/orders';
+    const targetUrl = new URL(event.notification.data?.url || '/admin/orders', self.location.origin).href;
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
             for (const client of clientList) {
                 if (client.url.includes('/admin') && 'focus' in client) {
-                    client.navigate(targetUrl);
-                    return client.focus();
+                    return client.navigate(targetUrl).then(() => client.focus());
                 }
             }
 
