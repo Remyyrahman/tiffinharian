@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendWhatsAppAdminNotification;
 use App\Models\DeliveryZone;
 use App\Models\MenuDay;
 use App\Models\Order;
@@ -88,6 +89,8 @@ class HomeController extends Controller
             'payment_status' => 'unpaid',
             'notes' => $data['notes'] ?? null,
         ]);
+
+        SendWhatsAppAdminNotification::dispatch($order);
 
         $locationLine = 'Lokasi: '.$order->address;
         if ($order->latitude && $order->longitude) {

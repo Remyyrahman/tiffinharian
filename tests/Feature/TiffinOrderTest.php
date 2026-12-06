@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Package;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class TiffinOrderTest extends TestCase
@@ -48,6 +49,68 @@ class TiffinOrderTest extends TestCase
             'total_cents' => 9000,
             'status' => 'pending',
         ]);
+    }
+
+    public function test_configured_whatsapp_api_notifies_admin_after_order_is_saved(): void
+    {
+        config()->set('services.whatsapp.token', 'test-token');
+        config()->set('services.whatsapp.phone_number_id', '123456789');
+        config()->set('services.whatsapp.admin_number', '+60 10-712 6726');
+        config()->set('services.whatsapp.template', null);
+
+        Http::fake([
+            'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.test']]], 200),
+        ]);
+
+        [$package, $zone] = $this->createPackageAndZone();
+
+        $response = $this->post(route('orders.store'), [
+            'customer_name' => 'WhatsApp Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => now()->next(Carbon::MONDAY)->toDateString(),
+            'address' => 'Bandar Melaka',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('orders', ['customer_name' => 'WhatsApp Customer']);
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://graph.facebook.com/v21.0/123456789/messages'
+                && $request->hasHeader('Authorization', 'Bearer test-token')
+                && $request['messaging_product'] === 'whatsapp'
+                && $request['recipient_type'] === 'individual'
+                && $request['to'] === '60107126726'
+                && $request['type'] === 'text'
+                && str_contains($request['text']['body'], 'WhatsApp Customer');
+        });
+    }
+
+    public function test_whatsapp_api_failure_does_not_block_customer_order(): void
+    {
+        config()->set('services.whatsapp.token', 'test-token');
+        config()->set('services.whatsapp.phone_number_id', '123456789');
+        config()->set('services.whatsapp.admin_number', '60107126726');
+
+        Http::fake([
+            'graph.facebook.com/*' => Http::response(['error' => 'failed'], 500),
+        ]);
+
+        [$package, $zone] = $this->createPackageAndZone();
+
+        $response = $this->post(route('orders.store'), [
+            'customer_name' => 'Failure Customer',
+            'phone' => '0123456789',
+            'package_id' => $package->id,
+            'delivery_zone_id' => $zone->id,
+            'meal_shift' => 'lunch',
+            'start_date' => now()->next(Carbon::MONDAY)->toDateString(),
+            'address' => 'Bandar Melaka',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('orders', ['customer_name' => 'Failure Customer']);
     }
 
     public function test_customer_can_store_gps_coordinates_with_order(): void

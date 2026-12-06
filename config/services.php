@@ -31,4 +31,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'whatsapp' => [
+        'token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'admin_number' => env('WHATSAPP_ADMIN_NUMBER', '60107126726'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'template' => env('WHATSAPP_ADMIN_TEMPLATE'),
+        'template_language' => env('WHATSAPP_ADMIN_TEMPLATE_LANGUAGE', 'en'),
+    ],
+
 ];
