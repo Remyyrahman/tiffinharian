@@ -171,6 +171,8 @@ return [
         App\Providers\RouteServiceProvider::class,
     ])->toArray(),
 
+    'admin_emails' => array_filter(array_map('trim', explode(',', env('FILAMENT_ADMIN_EMAILS', 'admin@tiffinharian.test')))),
+
     /*
     |--------------------------------------------------------------------------
     | Class Aliases

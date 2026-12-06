@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendWebPushOrderNotification;
 use App\Jobs\SendWhatsAppAdminNotification;
 use App\Models\DeliveryZone;
 use App\Models\MenuDay;
@@ -95,7 +96,16 @@ class HomeController extends Controller
         try {
             SendWhatsAppAdminNotification::dispatch($order);
         } catch (Throwable $exception) {
-            Log::warning('WhatsApp admin notification could not be queued.', [
+            Log::warning('WhatsApp admin notification could not be dispatched.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        try {
+            SendWebPushOrderNotification::dispatch($order);
+        } catch (Throwable $exception) {
+            Log::warning('Web push order notification could not be dispatched.', [
                 'order_number' => $order->order_number,
                 'error' => $exception->getMessage(),
             ]);

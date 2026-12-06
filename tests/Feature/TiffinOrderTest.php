@@ -128,7 +128,7 @@ class TiffinOrderTest extends TestCase
 
         $response->assertRedirect();
         $this->assertDatabaseHas('orders', ['customer_name' => 'Database Queue Customer']);
-        $this->assertDatabaseCount('jobs', 1);
+        $this->assertDatabaseCount('jobs', 2);
     }
 
     public function test_whatsapp_api_failure_does_not_block_customer_order(): void
