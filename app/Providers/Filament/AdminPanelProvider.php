@@ -7,11 +7,10 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets;
+use Filament\Support\Enums\MaxWidth;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -30,23 +29,34 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('Tiffin Harian')
             ->brandLogo('/images/tiffin-harian-logo.png')
-            ->brandLogoHeight('3rem')
+            ->brandLogoHeight('2.85rem')
+            ->favicon('/images/tiffin-harian-logo.png')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->maxContentWidth(MaxWidth::Full)
             ->userMenuItems([
                 'logout' => MenuItem::make()->url('/admin/logout'),
             ])
             ->colors([
                 'primary' => Color::hex('#E4572E'),
+                'danger' => Color::hex('#C7352B'),
+                'gray' => Color::Stone,
+                'info' => Color::hex('#386FA4'),
+                'success' => Color::hex('#5BA55B'),
+                'warning' => Color::hex('#F7B731'),
+            ])
+            ->navigationGroups([
+                'Operations',
+                'Sales',
+                'Catalog',
+                'Delivery',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                \App\Filament\Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

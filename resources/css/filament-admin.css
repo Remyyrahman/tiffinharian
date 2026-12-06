@@ -1,0 +1,346 @@
+:root {
+    color-scheme: light;
+    --tiffin-cream: #fff4e0;
+    --tiffin-paper: #fffaf0;
+    --tiffin-sambal: #e4572e;
+    --tiffin-sambal-dark: #a83216;
+    --tiffin-kunyit: #f7b731;
+    --tiffin-pandan: #5ba55b;
+    --tiffin-coklat: #3e2512;
+    --tiffin-brown: #5b351e;
+    --tiffin-muted: #856b57;
+    --tiffin-line: #eadbc5;
+}
+
+body.fi-body.fi-panel-admin {
+    background:
+        radial-gradient(circle at top right, rgba(247, 183, 49, 0.20), transparent 30rem),
+        radial-gradient(circle at 12% 8%, rgba(228, 87, 46, 0.10), transparent 24rem),
+        var(--tiffin-cream) !important;
+    color: var(--tiffin-coklat);
+}
+
+body.fi-body.fi-panel-admin .fi-main {
+    max-width: 96rem;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar,
+body.fi-body.fi-panel-admin .fi-sidebar-header {
+    background: linear-gradient(180deg, var(--tiffin-coklat) 0%, var(--tiffin-brown) 100%) !important;
+    color: #fff8ea;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar {
+    border-right: 1px solid rgba(255, 244, 224, 0.12);
+    box-shadow: 14px 0 42px rgba(62, 37, 18, 0.14);
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-header {
+    border-bottom: 1px solid rgba(255, 244, 224, 0.14);
+    box-shadow: none !important;
+    ring-color: transparent;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-nav {
+    padding-top: 1.35rem;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-group-label,
+body.fi-body.fi-panel-admin .fi-sidebar-group-icon {
+    color: #f7d8ad !important;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-group-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-item-button {
+    border-radius: 0.9rem;
+    color: #ffe9c7 !important;
+    margin-inline: -0.1rem;
+    padding-block: 0.68rem;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-item-button:hover {
+    background: rgba(255, 244, 224, 0.12) !important;
+    color: #fff !important;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-item.fi-active .fi-sidebar-item-button {
+    background: linear-gradient(135deg, var(--tiffin-sambal), #c94322) !important;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+    color: #fff !important;
+}
+
+body.fi-body.fi-panel-admin .fi-sidebar-item-icon,
+body.fi-body.fi-panel-admin .fi-sidebar-item-label,
+body.fi-body.fi-panel-admin .fi-sidebar-item-badge {
+    color: inherit !important;
+}
+
+body.fi-body.fi-panel-admin .fi-topbar {
+    backdrop-filter: blur(14px);
+    background: rgba(255, 244, 224, 0.76);
+}
+
+body.fi-body.fi-panel-admin .fi-topbar > nav {
+    background: rgba(255, 250, 240, 0.84) !important;
+    box-shadow: 0 8px 26px rgba(62, 37, 18, 0.07) !important;
+    ring-color: rgba(62, 37, 18, 0.07) !important;
+    border-bottom: 1px solid rgba(234, 219, 197, 0.86);
+}
+
+body.fi-body.fi-panel-admin .fi-header-heading,
+body.fi-body.fi-panel-admin .fi-section-header-heading,
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat-value,
+body.fi-body.fi-panel-admin .fi-ta-header-heading {
+    color: var(--tiffin-coklat);
+    font-family: Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.025em;
+}
+
+body.fi-body.fi-panel-admin .fi-header-heading {
+    font-size: clamp(2rem, 4vw, 2.7rem);
+}
+
+body.fi-body.fi-panel-admin .fi-header-subheading,
+body.fi-body.fi-panel-admin .fi-section-header-description {
+    color: var(--tiffin-muted);
+}
+
+body.fi-body.fi-panel-admin .fi-section,
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat,
+body.fi-body.fi-panel-admin .fi-ta-ctn,
+body.fi-body.fi-panel-admin .fi-wi-widget {
+    border: 1px solid var(--tiffin-line) !important;
+    border-radius: 1.25rem !important;
+    box-shadow: 0 16px 38px rgba(62, 37, 18, 0.08) !important;
+}
+
+body.fi-body.fi-panel-admin .fi-section,
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat,
+body.fi-body.fi-panel-admin .fi-ta-ctn {
+    background: rgba(255, 250, 240, 0.94) !important;
+}
+
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat {
+    overflow: hidden;
+    position: relative;
+}
+
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat::after {
+    background: radial-gradient(circle, rgba(228, 87, 46, 0.13), transparent 68%);
+    content: '';
+    height: 7rem;
+    position: absolute;
+    right: -2.5rem;
+    top: -2.5rem;
+    width: 7rem;
+}
+
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat-label {
+    color: var(--tiffin-muted) !important;
+    font-weight: 750;
+}
+
+body.fi-body.fi-panel-admin .fi-wi-stats-overview-stat-value {
+    font-size: 2rem;
+    font-weight: 750;
+}
+
+body.fi-body.fi-panel-admin .fi-btn,
+body.fi-body.fi-panel-admin .fi-link,
+body.fi-body.fi-panel-admin .fi-icon-btn,
+body.fi-body.fi-panel-admin .fi-dropdown-trigger-btn {
+    border-radius: 999px !important;
+}
+
+body.fi-body.fi-panel-admin .fi-btn-color-primary,
+body.fi-body.fi-panel-admin .fi-btn.fi-color-primary,
+body.fi-body.fi-panel-admin .tiffin-primary-button {
+    background: linear-gradient(135deg, var(--tiffin-sambal), #cf4321) !important;
+    border: 0 !important;
+    box-shadow: 0 12px 24px rgba(228, 87, 46, 0.22);
+    color: #fff !important;
+    font-weight: 800;
+}
+
+body.fi-body.fi-panel-admin .fi-btn-color-primary:hover,
+body.fi-body.fi-panel-admin .tiffin-primary-button:hover {
+    background: linear-gradient(135deg, #d84c26, var(--tiffin-sambal-dark)) !important;
+}
+
+body.fi-body.fi-panel-admin .fi-input,
+body.fi-body.fi-panel-admin input[type='date'],
+body.fi-body.fi-panel-admin input[type='number'],
+body.fi-body.fi-panel-admin input[type='text'],
+body.fi-body.fi-panel-admin select,
+body.fi-body.fi-panel-admin textarea {
+    border-color: var(--tiffin-line) !important;
+    border-radius: 0.85rem !important;
+}
+
+body.fi-body.fi-panel-admin input:focus,
+body.fi-body.fi-panel-admin select:focus,
+body.fi-body.fi-panel-admin textarea:focus {
+    border-color: var(--tiffin-sambal) !important;
+    box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.14) !important;
+    outline: none !important;
+}
+
+body.fi-body.fi-panel-admin .fi-ta-header-toolbar {
+    border-bottom: 1px solid var(--tiffin-line);
+}
+
+body.fi-body.fi-panel-admin .fi-ta-content table thead th {
+    background: rgba(247, 183, 49, 0.09);
+    color: var(--tiffin-muted) !important;
+    font-size: 0.72rem;
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+}
+
+body.fi-body.fi-panel-admin .fi-ta-content table tbody tr {
+    transition: background 150ms ease;
+}
+
+body.fi-body.fi-panel-admin .fi-ta-content table tbody tr:hover {
+    background: rgba(247, 183, 49, 0.08) !important;
+}
+
+body.fi-body.fi-panel-admin .fi-badge {
+    border-radius: 999px !important;
+    font-weight: 800;
+}
+
+.tiffin-admin-hero {
+    background:
+        radial-gradient(circle at 82% 12%, rgba(247, 183, 49, 0.32), transparent 14rem),
+        linear-gradient(135deg, #3e2512 0%, #5b351e 70%, #713f21 100%);
+    border-radius: 1.6rem;
+    box-shadow: 0 24px 55px rgba(62, 37, 18, 0.22);
+    color: #fff8ea;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    padding: clamp(1.4rem, 4vw, 2.4rem);
+    position: relative;
+}
+
+.tiffin-admin-hero::after {
+    background: rgba(255, 244, 224, 0.07);
+    border-radius: 999px;
+    content: '';
+    height: 16rem;
+    position: absolute;
+    right: -5rem;
+    top: -5rem;
+    width: 16rem;
+}
+
+.tiffin-admin-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tiffin-admin-eyebrow {
+    color: #f7d8ad;
+    font-size: 0.75rem;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.7rem;
+    text-transform: uppercase;
+}
+
+.tiffin-admin-hero h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0;
+}
+
+.tiffin-admin-hero p {
+    color: #ffe9c7;
+    line-height: 1.65;
+    margin: 0.85rem 0 0;
+    max-width: 48rem;
+}
+
+.tiffin-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+}
+
+.tiffin-admin-button {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.9rem;
+    font-weight: 850;
+    gap: 0.45rem;
+    justify-content: center;
+    padding: 0.78rem 1.05rem;
+    text-decoration: none;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.tiffin-admin-button:hover {
+    transform: translateY(-1px);
+}
+
+.tiffin-admin-button.primary {
+    background: var(--tiffin-sambal);
+    box-shadow: 0 12px 28px rgba(228, 87, 46, 0.32);
+    color: #fff;
+}
+
+.tiffin-admin-button.secondary {
+    background: rgba(255, 244, 224, 0.13);
+    border: 1px solid rgba(255, 244, 224, 0.22);
+    color: #fff8ea;
+}
+
+.tiffin-admin-glance {
+    align-self: center;
+    background: rgba(255, 250, 240, 0.12);
+    border: 1px solid rgba(255, 244, 224, 0.18);
+    border-radius: 1.25rem;
+    padding: 1.2rem;
+}
+
+.tiffin-admin-glance strong {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2rem;
+}
+
+.tiffin-admin-glance span {
+    color: #ffe9c7;
+    display: block;
+    font-size: 0.86rem;
+    margin-top: 0.2rem;
+}
+
+.tiffin-admin-glance .glance-row + .glance-row {
+    border-top: 1px solid rgba(255, 244, 224, 0.14);
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+}
+
+@media (max-width: 900px) {
+    .tiffin-admin-hero {
+        grid-template-columns: 1fr;
+    }
+
+    body.fi-body.fi-panel-admin .fi-main {
+        padding-inline: 1rem;
+    }
+}

@@ -18,6 +18,8 @@ class PaymentResource extends Resource
 
     protected static ?string $navigationGroup = 'Sales';
 
+    protected static ?int $navigationSort = 2;
+
     public static function form(Form $form): Form
     {
         return $form->schema([
