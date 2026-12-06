@@ -48,6 +48,7 @@ class WebPushNotifier
         }
 
         $subscriptions = PushSubscription::query()
+            ->whereHas('user', fn ($query) => $query->whereIn('email', config('app.admin_emails', [])))
             ->when($user, fn ($query) => $query->where('user_id', $user->id))
             ->get();
 
